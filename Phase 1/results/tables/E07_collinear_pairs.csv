@@ -1,0 +1,9 @@
+,,pearson
+news_material_conflict,news_assault,0.9911
+news_conflict_score,news_material_conflict,0.9877
+news_conflict_score,news_assault,0.9845
+bem_n_total,bem_capacity,0.9257
+news_events,news_conflict_score,0.9131
+news_events,news_material_conflict,0.9058
+news_assault,news_yemen_abroad_conflict,0.9045
+cape_n_total,cape_n_dry_bulk,0.9043

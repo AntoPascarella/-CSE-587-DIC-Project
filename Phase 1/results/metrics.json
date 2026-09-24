@@ -1,0 +1,1011 @@
+{
+  "raw": {
+    "portwatch_shape": [
+      8439,
+      21
+    ],
+    "gdelt_shape": [
+      2634319,
+      16
+    ]
+  },
+  "C1": {
+    "portwatch_sorted_before": false,
+    "portwatch_date_backsteps": 57,
+    "gdelt_sorted_before": false,
+    "gdelt_unparseable_dates_dropped": 0
+  },
+  "C2": {
+    "portwatch_rows_removed": 0,
+    "gdelt_rows_removed": 0,
+    "gdelt_out_of_window": 0,
+    "gdelt_out_of_region": 0,
+    "gdelt_rows_after": 2634319
+  },
+  "C3": {
+    "portwatch_duplicates_removed": 0,
+    "gdelt_duplicates_removed": 0
+  },
+  "C4": {
+    "portwatch_raw_mib": 2.637206,
+    "portwatch_before_mib": 2.226755,
+    "portwatch_after_mib": 0.483572,
+    "portwatch_reduction_vs_raw_pct": 81.663473,
+    "portwatch_reduction_this_step_pct": 78.283557,
+    "gdelt_before_mib": 960.641487,
+    "gdelt_after_mib": 137.493417,
+    "gdelt_reduction_pct": 85.687333
+  },
+  "C5": {
+    "source_hosts_raw": 19733,
+    "blank_or_missing_codes": {
+      "EventCode": 0,
+      "EventRootCode": 0,
+      "ActionGeo_CountryCode": 7307,
+      "Actor1CountryCode": 965326,
+      "Actor2CountryCode": 1196320
+    },
+    "unmapped_cameo_root": 0,
+    "family_counts": {
+      "cooperate": 1678337,
+      "assault": 488450,
+      "threaten": 328516,
+      "coerce": 117598,
+      "protest": 21418
+    },
+    "country_counts": {
+      "YEM": 1011850,
+      "SOM": 696994,
+      "DJI": 240163,
+      "OTH": 167092,
+      "ERI": 127453,
+      "EGY": 100356,
+      "SAU": 92861,
+      "ISR": 67676,
+      "IRN": 53592,
+      "USA": 48579,
+      "GBR": 21824,
+      "SDN": 4795,
+      "OCN": 1084
+    },
+    "distinct_source_domains": 18561
+  },
+  "C6": {
+    "portwatch_negative_values_clipped": 0,
+    "n_total_mismatch": 0,
+    "n_cargo_mismatch": 0,
+    "capacity_vs_five_components_mismatch": 8231,
+    "capacity_vs_cargo_plus_tanker_mismatch": 4439,
+    "capacity_cargo_vs_four_components_mismatch": 7568,
+    "capacity_diff_range_tonnes": [
+      1,
+      4
+    ],
+    "capacity_cargo_diff_range_tonnes": [
+      1,
+      3
+    ],
+    "capacity_max_relative_error": 7e-06,
+    "gdelt_tone_out_of_range": 0,
+    "gdelt_goldstein_out_of_range": 0,
+    "gdelt_bad_quadclass": 0,
+    "gdelt_missing_counts": 0,
+    "gdelt_mentions_lt_sources": 0,
+    "gdelt_rows_dropped": 0
+  },
+  "C8": {
+    "dropped": [
+      "year",
+      "month",
+      "day",
+      "ObjectId",
+      "portname",
+      "n_cargo",
+      "capacity_cargo"
+    ],
+    "columns_before": 21,
+    "columns_after": 14
+  },
+  "C7": {
+    "calendar_days": 2813,
+    "shipping_days_imputed": {
+      "bem": 0,
+      "cape": 0,
+      "suez": 0
+    },
+    "news_days_without_events": 3,
+    "news_outage_days": 23,
+    "news_outage_runs": [
+      "2020-01-01..2020-01-04",
+      "2020-11-14",
+      "2023-03-23",
+      "2025-06-15..2025-07-01"
+    ],
+    "news_days_zero_filled": 0
+  },
+  "C9": {
+    "caps": {
+      "NumMentions": {
+        "cap": 20.0,
+        "rows_capped": 11252
+      },
+      "NumArticles": {
+        "cap": 20.0,
+        "rows_capped": 8647
+      }
+    },
+    "rows_capped_any": 11252,
+    "daily_rows": 2810,
+    "daily_features": [
+      "news_events",
+      "news_mentions",
+      "news_articles",
+      "news_conflict_score",
+      "news_goldstein_mean",
+      "news_tone_mean",
+      "news_material_conflict",
+      "news_capped_events",
+      "news_maritime_events",
+      "news_maritime_conflict",
+      "news_yemen_abroad_events",
+      "news_yemen_abroad_conflict",
+      "news_sources",
+      "news_assault",
+      "news_coerce",
+      "news_threaten",
+      "news_protest",
+      "news_cooperate",
+      "news_geo_yem",
+      "news_geo_som",
+      "news_geo_dji",
+      "news_geo_eri",
+      "news_geo_other"
+    ]
+  },
+  "C10": {
+    "portwatch_wide_shape": [
+      2813,
+      39
+    ],
+    "news_shape": [
+      2813,
+      25
+    ],
+    "merged_rows": 2813,
+    "merged_cols": 64,
+    "rows_lost_in_join": 0
+  },
+  "features": {
+    "calendar_days": 2813,
+    "warmup_rows": 179,
+    "target_trim_rows": 7,
+    "final_rows": 2627,
+    "final_cols": 107,
+    "train_rows": 2013,
+    "test_rows": 614,
+    "train_pct": 76.627332,
+    "test_pct": 23.372668,
+    "first_row": "2019-06-29",
+    "last_row": "2026-09-06",
+    "r1_bounds": {
+      "transit_drop": {
+        "min": 0.0,
+        "max": 0.641323
+      },
+      "cape_uplift": {
+        "min": 0.0,
+        "max": 3.347155
+      }
+    },
+    "test_component_max": {
+      "transit_drop": 0.367419,
+      "cape_uplift": 0.761488
+    }
+  },
+  "r1_gate": {
+    "passed": true,
+    "failed": {},
+    "values": {
+      "final_rows": 2627,
+      "train_rows": 2013,
+      "test_rows": 614,
+      "crisis_peak": 6.89,
+      "crisis_mean": 4.27,
+      "ever_given_peak": 6.5,
+      "top12_2024": 10,
+      "top12_2021": 2,
+      "test_max": 3.78,
+      "test_gt1": 171,
+      "test_gt2": 52
+    },
+    "yearly": {
+      "2019": 0.42,
+      "2020": 0.74,
+      "2021": 0.45,
+      "2022": 0.27,
+      "2023": 0.54,
+      "2024": 3.73,
+      "2025": 0.71,
+      "2026": 0.78
+    },
+    "test_mean": 0.732442,
+    "test_mean_calendar_621": 0.74319
+  },
+  "scaling": {
+    "n_scaled_features": 100,
+    "fit_rows": 2013,
+    "test_mean_abs_after": 0.578455
+  },
+  "R2": {
+    "digests_written": 100,
+    "sample_design": "10 days per R1 decile",
+    "sample_seed": 587,
+    "n_scored": 100,
+    "pearson": -0.118859,
+    "pearson_p": 0.238867,
+    "spearman": -0.047531,
+    "spearman_p": 0.638643,
+    "r1_std": 1.496564,
+    "r2_std": 1.713258,
+    "r2_value_counts": {
+      "2.0": 32,
+      "3.0": 25,
+      "4.0": 15,
+      "5.0": 5,
+      "6.0": 16,
+      "7.0": 5,
+      "8.0": 2
+    },
+    "models_served": {
+      "anthropic/claude-haiku-4.5": 100
+    },
+    "largest_disagreements": [
+      {
+        "date": "2023-12-12",
+        "r1": 0.0,
+        "r2": 8.0,
+        "justification": "Conflict events are nearly tripled above baseline with 360 waterway incidents and 538 Yemeni actor events outside Yemen, indicating significantly elevated hostile activity directly threatening corridor operations."
+      },
+      {
+        "date": "2020-11-18",
+        "r1": 0.0,
+        "r2": 7.0,
+        "justification": "Significantly elevated conflict activity (2.5x average) with material conflict events nearly tripling and 81 waterway incidents (2.1x average) suggests active maritime tensions, though the high cooperation event count and lack of reported major shipping disruptions indicate disruption is threatened but not yet severe."
+      },
+      {
+        "date": "2023-12-24",
+        "r1": 1.372637,
+        "r2": 8.0,
+        "justification": "Waterway events are at 3.1x normal levels with material conflict incidents at 2.5x average and highly negative tone, indicating active disruption operations or imminent escalation affecting Red Sea corridor shipping."
+      },
+      {
+        "date": "2019-10-11",
+        "r1": 0.731851,
+        "r2": 7.0,
+        "justification": "Waterway events spiked 4.2x above baseline with elevated overall reporting (1.4x events, 1.3x articles), indicating concentrated maritime activity or incidents in the corridor despite material conflict remaining at average levels."
+      },
+      {
+        "date": "2023-11-23",
+        "r1": 0.880922,
+        "r2": 7.0,
+        "justification": "Material conflict events are nearly double the 90-day average with strongly negative tone, waterway-specific incidents are 2.3x elevated, and Yemeni actors are highly active outside Yemen, indicating acute disruption risk to Red Sea shipping despite cooperation events also being prevalent."
+      }
+    ]
+  },
+  "E1": {
+    "train_skew_n_total": {
+      "bem": -0.199726,
+      "suez": 0.116596,
+      "cape": 2.148462
+    },
+    "pooled_skew_n_total": 1.093191,
+    "per_chokepoint_mean_n_total": {
+      "bem": 51.644152,
+      "suez": 53.291859,
+      "cape": 62.463562
+    }
+  },
+  "E2": {
+    "tukey": {
+      "bem": {
+        "fence_low": 19.5,
+        "fence_high": 95.5,
+        "outside_train": 6,
+        "outside_test": 10,
+        "n_train": 2192,
+        "n_test": 621
+      },
+      "suez": {
+        "fence_low": 19.5,
+        "fence_high": 95.5,
+        "outside_train": 10,
+        "outside_test": 1,
+        "n_train": 2192,
+        "n_test": 621
+      },
+      "cape": {
+        "fence_low": 13.5,
+        "fence_high": 89.5,
+        "outside_train": 163,
+        "outside_test": 299,
+        "n_train": 2192,
+        "n_test": 621
+      },
+      "news_events": {
+        "fence_low": -132.875,
+        "fence_high": 1864.125,
+        "outside_train": 114,
+        "outside_test": 35,
+        "n_train": 2192,
+        "n_test": 621
+      },
+      "news_conflict_score": {
+        "fence_low": -5333.724984,
+        "fence_high": 28138.274988,
+        "outside_train": 147,
+        "outside_test": 39,
+        "n_train": 2192,
+        "n_test": 621
+      }
+    }
+  },
+  "E3": {
+    "yearly_means": {
+      "bem_n_total": {
+        "2019": 53.45,
+        "2020": 54.47,
+        "2021": 58.82,
+        "2022": 67.11,
+        "2023": 74.01,
+        "2024": 32.52,
+        "2025": 33.47,
+        "2026": 34.09
+      },
+      "suez_n_total": {
+        "2019": 52.46,
+        "2020": 52.76,
+        "2021": 57.72,
+        "2022": 67.12,
+        "2023": 73.68,
+        "2024": 39.61,
+        "2025": 38.55,
+        "2026": 40.71
+      },
+      "cape_n_total": {
+        "2019": 48.13,
+        "2020": 52.76,
+        "2021": 46.93,
+        "2022": 43.78,
+        "2023": 49.11,
+        "2024": 87.01,
+        "2025": 89.46,
+        "2026": 91.01
+      },
+      "news_events": {
+        "2019": 1369.4,
+        "2020": 820.69,
+        "2021": 886.89,
+        "2022": 661.44,
+        "2023": 838.23,
+        "2024": 1161.28,
+        "2025": 948.52,
+        "2026": 817.3
+      },
+      "news_material_conflict": {
+        "2019": 301.45,
+        "2020": 184.35,
+        "2021": 198.39,
+        "2022": 131.38,
+        "2023": 173.8,
+        "2024": 323.56,
+        "2025": 237.9,
+        "2026": 172.21
+      },
+      "news_maritime_events": {
+        "2019": 65.26,
+        "2020": 44.23,
+        "2021": 75.99,
+        "2022": 48.68,
+        "2023": 118.37,
+        "2024": 224.87,
+        "2025": 100.23,
+        "2026": 112.96
+      },
+      "news_yemen_abroad_events": {
+        "2019": 270.39,
+        "2020": 127.88,
+        "2021": 141.47,
+        "2022": 106.57,
+        "2023": 144.55,
+        "2024": 258.17,
+        "2025": 201.69,
+        "2026": 153.52
+      }
+    }
+  },
+  "E4": {
+    "seasonality": {
+      "bem": {
+        "dow_spread_pct_of_mean": 2.084673,
+        "weekly_component_spread_pct_of_mean": 2.134121,
+        "weekly_share_of_short_term_variance": 0.133862,
+        "annual_component_spread_pct_of_mean": 28.329886,
+        "resid_std": 6.574563,
+        "daily_std_around_ma7": 6.778285,
+        "mean": 51.644152
+      },
+      "suez": {
+        "dow_spread_pct_of_mean": 4.75183,
+        "weekly_component_spread_pct_of_mean": 4.834661,
+        "weekly_share_of_short_term_variance": 0.132093,
+        "annual_component_spread_pct_of_mean": 26.500015,
+        "resid_std": 6.722028,
+        "daily_std_around_ma7": 7.0908,
+        "mean": 53.291859
+      },
+      "cape": {
+        "dow_spread_pct_of_mean": 2.815572,
+        "weekly_component_spread_pct_of_mean": 2.917551,
+        "weekly_share_of_short_term_variance": 0.12491,
+        "annual_component_spread_pct_of_mean": 55.313499,
+        "resid_std": 11.568638,
+        "daily_std_around_ma7": 13.292541,
+        "mean": 62.463562
+      }
+    }
+  },
+  "E5": {
+    "adf": {
+      "bem_n_total": {
+        "adf_stat_level": -0.6747,
+        "p_level": 0.8532,
+        "adf_stat_diff": -16.0725,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.3919
+      },
+      "suez_n_total": {
+        "adf_stat_level": -1.4238,
+        "p_level": 0.5708,
+        "adf_stat_diff": -16.0084,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.1507
+      },
+      "cape_n_total": {
+        "adf_stat_level": -1.9474,
+        "p_level": 0.3101,
+        "adf_stat_diff": -15.7848,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.0
+      },
+      "news_events": {
+        "adf_stat_level": -4.9713,
+        "p_level": 0.0,
+        "adf_stat_diff": -14.1684,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.0096
+      },
+      "news_conflict_score": {
+        "adf_stat_level": -5.0978,
+        "p_level": 0.0,
+        "adf_stat_diff": -14.9989,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.0013
+      },
+      "news_material_conflict": {
+        "adf_stat_level": -5.617,
+        "p_level": 0.0,
+        "adf_stat_diff": -13.9423,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.0002
+      },
+      "r1": {
+        "adf_stat_level": -1.9273,
+        "p_level": 0.3193,
+        "adf_stat_diff": -15.5745,
+        "p_diff": 0.0,
+        "p_level_2019_2022": 0.0
+      }
+    }
+  },
+  "E6": {
+    "n": 2634,
+    "band": 0.03819,
+    "acf_lag1": 0.822087,
+    "acf_lag7": 0.789112,
+    "acf_lag30": 0.737256,
+    "significant_pacf_lags": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      24
+    ]
+  },
+  "E7": {
+    "n_pairs_abs_r_ge_0_9": 8,
+    "top_collinear": {
+      "news_material_conflict ~ news_assault": 0.991134,
+      "news_conflict_score ~ news_material_conflict": 0.987672,
+      "news_conflict_score ~ news_assault": 0.984479,
+      "bem_n_total ~ bem_capacity": 0.925706,
+      "news_events ~ news_conflict_score": 0.913084,
+      "news_events ~ news_material_conflict": 0.905765,
+      "news_assault ~ news_yemen_abroad_conflict": 0.904513,
+      "cape_n_total ~ cape_n_dry_bulk": 0.904328
+    },
+    "c8_corr_n_cargo_vs_components": 1.0,
+    "c8_corr_capacity_cargo_vs_components": 1.0,
+    "r1_vs_news_spearman": {
+      "news_events": 0.187178,
+      "news_conflict_score": 0.208172,
+      "news_material_conflict": 0.215068,
+      "news_assault": 0.219895,
+      "news_tone_mean": 0.011619,
+      "news_goldstein_mean": -0.162977,
+      "news_geo_yem": 0.098614,
+      "news_sources": 0.209323,
+      "news_maritime_conflict": 0.373812,
+      "news_yemen_abroad_conflict": 0.280861
+    }
+  },
+  "E8": {
+    "results": [
+      {
+        "news": "news_maritime_conflict",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3836,
+        "most_negative_lag": 28,
+        "most_negative_r": -0.635,
+        "max_abs_lag": 28,
+        "max_abs_r": -0.635,
+        "band": 0.1449
+      },
+      {
+        "news": "news_maritime_conflict",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0199,
+        "most_negative_lag": 12,
+        "most_negative_r": -0.036,
+        "max_abs_lag": 17,
+        "max_abs_r": 0.0388,
+        "band": 0.0371
+      },
+      {
+        "news": "news_maritime_conflict",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.4524,
+        "most_negative_lag": 5,
+        "most_negative_r": 0.4475,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.5562,
+        "band": 0.0382
+      },
+      {
+        "news": "news_maritime_events",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3708,
+        "most_negative_lag": 27,
+        "most_negative_r": -0.6247,
+        "max_abs_lag": 27,
+        "max_abs_r": -0.6247,
+        "band": 0.1449
+      },
+      {
+        "news": "news_maritime_events",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0156,
+        "most_negative_lag": 2,
+        "most_negative_r": -0.0317,
+        "max_abs_lag": 17,
+        "max_abs_r": 0.0413,
+        "band": 0.0371
+      },
+      {
+        "news": "news_maritime_events",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.4425,
+        "most_negative_lag": 5,
+        "most_negative_r": 0.4199,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.5192,
+        "band": 0.0382
+      },
+      {
+        "news": "news_yemen_abroad_conflict",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3583,
+        "most_negative_lag": 26,
+        "most_negative_r": -0.4794,
+        "max_abs_lag": 26,
+        "max_abs_r": -0.4794,
+        "band": 0.1449
+      },
+      {
+        "news": "news_yemen_abroad_conflict",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0629,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.0629,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.0629,
+        "band": 0.0371
+      },
+      {
+        "news": "news_yemen_abroad_conflict",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.3387,
+        "most_negative_lag": 5,
+        "most_negative_r": 0.3248,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.3755,
+        "band": 0.0382
+      },
+      {
+        "news": "news_yemen_abroad_events",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3034,
+        "most_negative_lag": 26,
+        "most_negative_r": -0.457,
+        "max_abs_lag": 26,
+        "max_abs_r": -0.457,
+        "band": 0.1449
+      },
+      {
+        "news": "news_yemen_abroad_events",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0685,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.0685,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.0685,
+        "band": 0.0371
+      },
+      {
+        "news": "news_yemen_abroad_events",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.2519,
+        "most_negative_lag": 4,
+        "most_negative_r": 0.2417,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.2919,
+        "band": 0.0382
+      },
+      {
+        "news": "news_conflict_score",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3841,
+        "most_negative_lag": 26,
+        "most_negative_r": -0.5174,
+        "max_abs_lag": 26,
+        "max_abs_r": -0.5174,
+        "band": 0.1449
+      },
+      {
+        "news": "news_conflict_score",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0616,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.0616,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.0616,
+        "band": 0.0371
+      },
+      {
+        "news": "news_conflict_score",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.2736,
+        "most_negative_lag": 5,
+        "most_negative_r": 0.2595,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.3248,
+        "band": 0.0382
+      },
+      {
+        "news": "news_material_conflict",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3924,
+        "most_negative_lag": 27,
+        "most_negative_r": -0.5499,
+        "max_abs_lag": 27,
+        "max_abs_r": -0.5499,
+        "band": 0.1449
+      },
+      {
+        "news": "news_material_conflict",
+        "setting": "full_record_diff",
+        "r_lag0": -0.069,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.069,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.069,
+        "band": 0.0371
+      },
+      {
+        "news": "news_material_conflict",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.2943,
+        "most_negative_lag": 4,
+        "most_negative_r": 0.2822,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.3518,
+        "band": 0.0382
+      },
+      {
+        "news": "news_assault",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3917,
+        "most_negative_lag": 27,
+        "most_negative_r": -0.5422,
+        "max_abs_lag": 27,
+        "max_abs_r": -0.5422,
+        "band": 0.1449
+      },
+      {
+        "news": "news_assault",
+        "setting": "full_record_diff",
+        "r_lag0": -0.067,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.067,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.067,
+        "band": 0.0371
+      },
+      {
+        "news": "news_assault",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.3095,
+        "most_negative_lag": 4,
+        "most_negative_r": 0.2988,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.3673,
+        "band": 0.0382
+      },
+      {
+        "news": "news_events",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.3672,
+        "most_negative_lag": 27,
+        "most_negative_r": -0.5353,
+        "max_abs_lag": 27,
+        "max_abs_r": -0.5353,
+        "band": 0.1449
+      },
+      {
+        "news": "news_events",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0659,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.0659,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.0659,
+        "band": 0.0371
+      },
+      {
+        "news": "news_events",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.2349,
+        "most_negative_lag": 5,
+        "most_negative_r": 0.2196,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.2736,
+        "band": 0.0382
+      },
+      {
+        "news": "news_geo_yem",
+        "setting": "onset_window_levels",
+        "r_lag0": -0.2956,
+        "most_negative_lag": 27,
+        "most_negative_r": -0.4355,
+        "max_abs_lag": 27,
+        "max_abs_r": -0.4355,
+        "band": 0.1449
+      },
+      {
+        "news": "news_geo_yem",
+        "setting": "full_record_diff",
+        "r_lag0": -0.0687,
+        "most_negative_lag": 0,
+        "most_negative_r": -0.0687,
+        "max_abs_lag": 0,
+        "max_abs_r": -0.0687,
+        "band": 0.0371
+      },
+      {
+        "news": "news_geo_yem",
+        "setting": "full_record_levels_vs_r1",
+        "r_lag0": 0.1294,
+        "most_negative_lag": 4,
+        "most_negative_r": 0.1231,
+        "max_abs_lag": 30,
+        "max_abs_r": 0.1641,
+        "band": 0.0382
+      }
+    ],
+    "onset_breakout": {
+      "news_maritime_conflict": {
+        "breakout_2sd": "2023-10-04",
+        "breakout_3sd": "2023-10-06",
+        "breakout_4sd": "2023-10-20",
+        "lead_days_vs_bem_3sd": "76"
+      },
+      "news_yemen_abroad_conflict": {
+        "breakout_2sd": "2023-10-06",
+        "breakout_3sd": "2023-10-19",
+        "breakout_4sd": "2023-10-19",
+        "lead_days_vs_bem_3sd": "63"
+      },
+      "news_conflict_score": {
+        "breakout_2sd": "2023-12-03",
+        "breakout_3sd": "2023-12-12",
+        "breakout_4sd": "2023-12-13",
+        "lead_days_vs_bem_3sd": "9"
+      },
+      "bem_n_total": {
+        "breakout_2sd": "2023-12-20",
+        "breakout_3sd": "2023-12-21",
+        "breakout_4sd": "2023-12-21",
+        "lead_days_vs_bem_3sd": "0"
+      },
+      "suez_n_total": {
+        "breakout_2sd": "2023-12-26",
+        "breakout_3sd": "2023-12-27",
+        "breakout_4sd": "2024-01-01",
+        "lead_days_vs_bem_3sd": "-6"
+      }
+    }
+  },
+  "E9": {
+    "events": [
+      {
+        "event": "Ever Given grounding",
+        "window_start": "2021-03-23",
+        "window_end": "2021-03-29",
+        "peak": 6.5,
+        "peak_date": "2021-03-27",
+        "window_mean": 4.8705,
+        "peak_percentile": 99.9241,
+        "peak_rank": 3,
+        "days_in_record": 2634
+      },
+      {
+        "event": "Red Sea crisis",
+        "window_start": "2023-12-01",
+        "window_end": "2024-06-30",
+        "peak": 6.8874,
+        "peak_date": "2024-03-01",
+        "window_mean": 4.2678,
+        "peak_percentile": 100.0,
+        "peak_rank": 1,
+        "days_in_record": 2634
+      }
+    ],
+    "top12": [
+      "2024-03-01",
+      "2024-02-15",
+      "2021-03-27",
+      "2024-01-30",
+      "2024-02-17",
+      "2024-09-03",
+      "2021-03-25",
+      "2024-03-18",
+      "2024-03-11",
+      "2024-04-03",
+      "2024-03-04",
+      "2024-05-05"
+    ],
+    "top12_years": {
+      "2024": 10,
+      "2021": 2
+    },
+    "r1_yearly_mean": {
+      "2019": 0.42,
+      "2020": 0.74,
+      "2021": 0.45,
+      "2022": 0.27,
+      "2023": 0.54,
+      "2024": 3.73,
+      "2025": 0.71,
+      "2026": 0.78
+    }
+  },
+  "E10": {
+    "min_spearman": 0.996679,
+    "min_jaccard_topk": 0.818182,
+    "min_jaccard_top12": 0.714286,
+    "grid": [
+      {
+        "w_transit_drop": 0.55,
+        "w_cape_uplift": 0.25,
+        "spearman": 0.9996,
+        "jaccard_top50": 0.9608,
+        "jaccard_top12": 1.0,
+        "top12_in_2024": 10,
+        "mean_r1": 0.83
+      },
+      {
+        "w_transit_drop": 0.55,
+        "w_cape_uplift": 0.35,
+        "spearman": 0.9995,
+        "jaccard_top50": 0.9231,
+        "jaccard_top12": 0.8462,
+        "top12_in_2024": 10,
+        "mean_r1": 0.8663
+      },
+      {
+        "w_transit_drop": 0.55,
+        "w_cape_uplift": 0.45,
+        "spearman": 0.9967,
+        "jaccard_top50": 0.8182,
+        "jaccard_top12": 0.7143,
+        "top12_in_2024": 11,
+        "mean_r1": 0.9026
+      },
+      {
+        "w_transit_drop": 0.65,
+        "w_cape_uplift": 0.25,
+        "spearman": 0.9986,
+        "jaccard_top50": 0.9231,
+        "jaccard_top12": 0.8462,
+        "top12_in_2024": 10,
+        "mean_r1": 0.9644
+      },
+      {
+        "w_transit_drop": 0.65,
+        "w_cape_uplift": 0.35,
+        "spearman": 1.0,
+        "jaccard_top50": 1.0,
+        "jaccard_top12": 1.0,
+        "top12_in_2024": 10,
+        "mean_r1": 1.0007
+      },
+      {
+        "w_transit_drop": 0.65,
+        "w_cape_uplift": 0.45,
+        "spearman": 0.9989,
+        "jaccard_top50": 0.8868,
+        "jaccard_top12": 0.8462,
+        "top12_in_2024": 10,
+        "mean_r1": 1.037
+      },
+      {
+        "w_transit_drop": 0.75,
+        "w_cape_uplift": 0.25,
+        "spearman": 0.9975,
+        "jaccard_top50": 0.8519,
+        "jaccard_top12": 0.8462,
+        "top12_in_2024": 10,
+        "mean_r1": 1.0987
+      },
+      {
+        "w_transit_drop": 0.75,
+        "w_cape_uplift": 0.35,
+        "spearman": 0.9997,
+        "jaccard_top50": 0.9608,
+        "jaccard_top12": 1.0,
+        "top12_in_2024": 10,
+        "mean_r1": 1.1351
+      },
+      {
+        "w_transit_drop": 0.75,
+        "w_cape_uplift": 0.45,
+        "spearman": 0.9998,
+        "jaccard_top50": 0.9231,
+        "jaccard_top12": 0.8462,
+        "top12_in_2024": 10,
+        "mean_r1": 1.1714
+      }
+    ]
+  }
+}
