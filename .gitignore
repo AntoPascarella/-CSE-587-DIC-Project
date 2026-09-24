@@ -1,1 +1,23 @@
 .DS_Store
+__pycache__/
+*.pyc
+.env
+.venv/
+.ipynb_checkpoints/
+*.bak
+
+# Phase 1 pipeline
+Phase 1/data/interim/
+Phase 1/logs/*.log
+# 28-chokepoint source export; only the three-chokepoint subset is tracked
+Phase 1/data/raw/Daily_Chokepoints_Data.csv
+
+# LaTeX build artefacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
