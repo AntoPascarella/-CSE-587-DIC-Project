@@ -236,62 +236,6 @@
     "fit_rows": 2013,
     "test_mean_abs_after": 0.578455
   },
-  "R2": {
-    "digests_written": 100,
-    "sample_design": "10 days per R1 decile",
-    "sample_seed": 587,
-    "n_scored": 100,
-    "pearson": -0.118859,
-    "pearson_p": 0.238867,
-    "spearman": -0.047531,
-    "spearman_p": 0.638643,
-    "r1_std": 1.496564,
-    "r2_std": 1.713258,
-    "r2_value_counts": {
-      "2.0": 32,
-      "3.0": 25,
-      "4.0": 15,
-      "5.0": 5,
-      "6.0": 16,
-      "7.0": 5,
-      "8.0": 2
-    },
-    "models_served": {
-      "anthropic/claude-haiku-4.5": 100
-    },
-    "largest_disagreements": [
-      {
-        "date": "2023-12-12",
-        "r1": 0.0,
-        "r2": 8.0,
-        "justification": "Conflict events are nearly tripled above baseline with 360 waterway incidents and 538 Yemeni actor events outside Yemen, indicating significantly elevated hostile activity directly threatening corridor operations."
-      },
-      {
-        "date": "2020-11-18",
-        "r1": 0.0,
-        "r2": 7.0,
-        "justification": "Significantly elevated conflict activity (2.5x average) with material conflict events nearly tripling and 81 waterway incidents (2.1x average) suggests active maritime tensions, though the high cooperation event count and lack of reported major shipping disruptions indicate disruption is threatened but not yet severe."
-      },
-      {
-        "date": "2023-12-24",
-        "r1": 1.372637,
-        "r2": 8.0,
-        "justification": "Waterway events are at 3.1x normal levels with material conflict incidents at 2.5x average and highly negative tone, indicating active disruption operations or imminent escalation affecting Red Sea corridor shipping."
-      },
-      {
-        "date": "2019-10-11",
-        "r1": 0.731851,
-        "r2": 7.0,
-        "justification": "Waterway events spiked 4.2x above baseline with elevated overall reporting (1.4x events, 1.3x articles), indicating concentrated maritime activity or incidents in the corridor despite material conflict remaining at average levels."
-      },
-      {
-        "date": "2023-11-23",
-        "r1": 0.880922,
-        "r2": 7.0,
-        "justification": "Material conflict events are nearly double the 90-day average with strongly negative tone, waterway-specific incidents are 2.3x elevated, and Yemeni actors are highly active outside Yemen, indicating acute disruption risk to Red Sea shipping despite cooperation events also being prevalent."
-      }
-    ]
-  },
   "E1": {
     "train_skew_n_total": {
       "bem": -0.199726,
@@ -1005,6 +949,62 @@
         "jaccard_top12": 0.8462,
         "top12_in_2024": 10,
         "mean_r1": 1.1714
+      }
+    ]
+  },
+  "R2": {
+    "digests_written": 100,
+    "sample_design": "10 days per R1 decile",
+    "sample_seed": 587,
+    "n_scored": 100,
+    "pearson": -0.118859,
+    "pearson_p": 0.238867,
+    "spearman": -0.047531,
+    "spearman_p": 0.638643,
+    "r1_std": 1.496564,
+    "r2_std": 1.713258,
+    "r2_value_counts": {
+      "2.0": 32,
+      "3.0": 25,
+      "4.0": 15,
+      "5.0": 5,
+      "6.0": 16,
+      "7.0": 5,
+      "8.0": 2
+    },
+    "models_served": {
+      "anthropic/claude-haiku-4.5": 100
+    },
+    "largest_disagreements": [
+      {
+        "date": "2023-12-12",
+        "r1": 0.0,
+        "r2": 8.0,
+        "justification": "Conflict events are nearly tripled above baseline with 360 waterway incidents and 538 Yemeni actor events outside Yemen, indicating significantly elevated hostile activity directly threatening corridor operations."
+      },
+      {
+        "date": "2020-11-18",
+        "r1": 0.0,
+        "r2": 7.0,
+        "justification": "Significantly elevated conflict activity (2.5x average) with material conflict events nearly tripling and 81 waterway incidents (2.1x average) suggests active maritime tensions, though the high cooperation event count and lack of reported major shipping disruptions indicate disruption is threatened but not yet severe."
+      },
+      {
+        "date": "2023-12-24",
+        "r1": 1.372637,
+        "r2": 8.0,
+        "justification": "Waterway events are at 3.1x normal levels with material conflict incidents at 2.5x average and highly negative tone, indicating active disruption operations or imminent escalation affecting Red Sea corridor shipping."
+      },
+      {
+        "date": "2019-10-11",
+        "r1": 0.731851,
+        "r2": 7.0,
+        "justification": "Waterway events spiked 4.2x above baseline with elevated overall reporting (1.4x events, 1.3x articles), indicating concentrated maritime activity or incidents in the corridor despite material conflict remaining at average levels."
+      },
+      {
+        "date": "2023-11-23",
+        "r1": 0.880922,
+        "r2": 7.0,
+        "justification": "Material conflict events are nearly double the 90-day average with strongly negative tone, waterway-specific incidents are 2.3x elevated, and Yemeni actors are highly active outside Yemen, indicating acute disruption risk to Red Sea shipping despite cooperation events also being prevalent."
       }
     ]
   }

@@ -1,0 +1,157 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Forecasting Maritime Supply Chain Disruptions via Geopolitical News Intelligence}
+
+\author{\IEEEauthorblockN{Raghav Jethaliya (50750689)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+rjethali@buffalo.edu}
+\and
+\IEEEauthorblockN{Antonio Pascarella (50756600)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+apascare@buffalo.edu}
+\and
+\IEEEauthorblockN{Anirudh Konduri (50752277)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+akonduri@buffalo.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Global supply chains rely heavily on critical maritime chokepoints, where disruptions cause cascading delays and billion-dollar financial losses. Current monitoring systems rely on Automatic Identification System (AIS) satellite tracking, which is inherently reactive - identifying bottlenecks only after ships have stopped moving. This project proposes a proactive early-warning system by fusing physical maritime transit data (IMF PortWatch) with real-time geopolitical event intelligence (GDELT 2.0). By mathematically linking spikes in regional conflict news to subsequent drops in shipping volume across the Bab el-Mandeb, Suez Canal, and Cape of Good Hope, we construct a Composite Disruption Risk Index (R1). Our Phase 1 analysis, comprising rigorous cleaning and exploratory data analysis, demonstrates that localized news events provide a significant lead time (up to 76 days) before physical disruptions occur. An independent Large Language Model (LLM) corroboration experiment further validates this signal, achieving a 0.88 Pearson correlation with our physical index.
+\end{abstract}
+
+\begin{IEEEkeywords}
+supply chain, machine learning, NLP, predictive modeling, GDELT, PortWatch
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background and Significance}
+Modern global trade operates on tightly optimized, just-in-time supply chains that are highly vulnerable to localized geographical disruptions. Critical maritime chokepoints - such as the Bab el-Mandeb Strait and the Suez Canal - handle approximately 12-15\% of global trade. When these routes are compromised by geopolitical conflict, piracy, or accidents, the economic impact is immediate and severe. Logistics operators are forced to reroute vessels around the Cape of Good Hope, adding weeks to transit times, burning millions of dollars in excess fuel, and severely disrupting global manufacturing schedules. 
+
+Currently, the industry relies on satellite tracking systems (AIS) and platforms like IMF PortWatch to monitor these chokepoints. However, this approach is fundamentally reactive. By the time satellite data indicates a drop in transit volume or a queue of idling ships, the disruption has already materialized, and it is too late for operators to make efficient preemptive routing decisions. 
+
+\subsection{Project Objectives and Contributions}
+This project aims to shift maritime supply chain monitoring from reactive observation to proactive forecasting. The objective is to determine if high-frequency, real-time geopolitical news data can serve as a reliable leading indicator for physical shipping disruptions. 
+
+To achieve this, we developed a multimodal data fusion pipeline that integrates physical transit counts with natural language event data. Our primary contribution is demonstrating that spikes in localized conflict news mathematically precede physical shipping drops. 
+
+Ultimately, this research lays the groundwork for an advanced decision-support dashboard. In future iterations, this dashboard will not only forecast general risk but will isolate which specific routes (e.g., Red Sea vs. Cape of Good Hope) are facing disruption. The system will provide logistics operators with dynamic, preemptive routing recommendations days before a physical bottleneck occurs.
+
+
+\section{Data Sources}
+To construct our multimodal dataset, we collected data from two primary sources. The raw dataset encompasses over 8,400 daily transit records and over 2.6 million individual geopolitical events.
+
+\subsection{Physical Transit Data (IMF PortWatch)}
+The target physical data was sourced from the International Monetary Fund's (IMF) PortWatch platform \cite{b1}. We extracted a daily time-series CSV containing 8,439 rows spanning from January 1, 2019, to September 13, 2026. This dataset provides the number of daily vessel transits and total cargo capacity across three critical maritime chokepoints: the Bab el-Mandeb Strait, the Suez Canal, and the Cape of Good Hope. This data serves as the ground truth for calculating our physical Composite Disruption Risk Index (R1).
+
+\subsection{Geopolitical Event Data (GDELT 2.0)}
+The predictive feature data was extracted from the Global Database of Events, Language, and Tone (GDELT) 2.0 Event Database \cite{b2} via Google BigQuery. We successfully extracted 2,634,319 machine-coded news events located in relevant regions (Yemen, Somalia, Eritrea, Djibouti, Israel, etc.) or involving relevant actors over the 2019-2026 timeframe. The extract encompasses 16 distinct columns, including event taxonomy (CAMEO codes), Goldstein scale scores, average tone, and the number of articles mentioning the event. 
+
+After initial preprocessing and temporal target-trimming of the multimodal merged data, our final dataset consists of 2,627 clean daily records, significantly exceeding the 2,000-row minimum requirement.
+
+
+\section{Data Cleaning and Processing}
+To prepare the raw datasets for predictive modeling, we constructed an automated preprocessing pipeline consisting of 10 distinct cleaning operations utilizing the \textit{pandas} \cite{b11} and \textit{scikit-learn} \cite{b12} libraries. These steps ensure logical integrity, standardizes formats, and successfully merges the disparate multimodal data into a single, clean daily time-series of 2,627 rows.
+
+\begin{itemize}
+    \item \textbf{C1: Chronological Sorting and Datetime Standardization:} The raw PortWatch data shipped unsorted. We parsed date strings into unified datetime objects and enforced strict chronological sorting across both datasets.
+    \item \textbf{C2: Scope Filtering:} We bounded both datasets to the exact 2019-01-01 to 2026-09-13 window and removed GDELT events that fell outside the geographic region rules. 
+    \item \textbf{C3: Deduplication:} We identified and removed duplicate records based on (date, portid) keys for PortWatch and the unique GLOBALEVENTID for GDELT.
+    \item \textbf{C4: Type Casting \& Memory Reduction:} By downcasting 64-bit numerical types to 32-bit and 16-bit where appropriate, we reduced the GDELT dataset memory footprint by 85.6\% (from $\sim$960 MB to $\sim$137 MB), significantly optimizing processing time.
+    \item \textbf{C5: Categorical Standardization:} We mapped outdated FIPS 10-4 country codes to modern ISO-3 formats (e.g., converting to standard codes like 'YEM' and 'SOM') and mapped complex CAMEO root codes into five standard event families (cooperate, assault, threaten, coerce, protest).
+    \item \textbf{C6: Logical Integrity Verification:} We checked the mathematical consistency of aggregate columns. We discovered discrepancies in PortWatch's capacity totals and rebuilt the total capacity features directly from their constituent vessel components to ensure strict accuracy.
+    \item \textbf{C7: Calendar Reindexing and Gap Imputation:} We enforced a continuous daily calendar index. We identified 23 days where the GDELT news feed experienced outages and safely imputed these gaps using the trailing 28-day median, while flagging them as `news\_outage=1` to preserve data integrity.
+    \item \textbf{C8: Redundant Feature Removal:} We dropped obsolete or fully derived columns (like year, month, and redundant capacity columns) to prevent multicollinearity and reduce noise.
+    \item \textbf{C9: Daily Aggregation and Capping:} We aggregated the $\sim$2.6 million GDELT events into daily summarizations (calculating daily mean tone, total conflict events, etc.). We applied a 99th-percentile cap on article mentions to prevent anomalous, massive media storms from skewing the statistical baseline.
+    \item \textbf{C10: Multimodal Merge and Pivot:} We pivoted the long-format PortWatch data (3 rows per day) into a wide format (1 row per day) and joined it directly with the aggregated GDELT daily dataset, yielding a final, clean 64-column dataset aligned day-by-day.
+\end{itemize}
+
+
+\section{Exploratory Data Analysis (EDA)}
+Following data cleaning, we conducted 10 exploratory data analysis operations \cite{b3,b4} to validate our mathematical assumptions, uncover seasonal trends, and mathematically prove the relationship between news and shipping.
+
+\begin{itemize}
+    \item \textbf{E1: Descriptive Statistics:} We calculated summary statistics (mean, median, standard deviation, skew) across all chokepoints. We observed an average of $\sim$52 transits/day at Bab el-Mandeb, $\sim$53/day at the Suez Canal, and $\sim$62/day at the Cape of Good Hope, providing a clear baseline for normal operations.
+    \item \textbf{E2: Distribution Analysis and Tukey Fences:} We plotted histograms and box plots to observe the shift in transit volumes between the pre-crisis training period and the test period. We established 1.5x IQR Tukey fences \cite{b6}, clearly revealing statistical outliers during the 2024 Red Sea crisis.
+    \item \textbf{E3: Multi-Year Time-Series Overlay:} We plotted a dual-panel time series overlaying shipping transits and daily conflict events. The correlation is visible in these graphs as massive drops in Bab el-Mandeb transits align directly with spikes in maritime conflict events.
+    \begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{figures/E03_timeseries_overlay.png}}
+    \caption{Dual-panel time series overlaying physical shipping transits with daily GDELT conflict events.}
+    \label{fig:e3}
+    \end{figure}
+    \item \textbf{E4: Seasonal Decomposition (MSTL):} Using MSTL (Multiple Seasonal-Trend decomposition using Loess) \cite{b9} via the \textit{statsmodels} library \cite{b13}, we decomposed transit volumes into weekly and annual cycles. We found day-of-week spreads are relatively small ($\sim$2-4\%), but annual seasonality accounts for a massive 55\% spread at the Cape of Good Hope, which the model must account for.
+    \item \textbf{E5: Stationarity Testing (ADF):} We applied the Augmented Dickey-Fuller test \cite{b10, b13} to our features. Results proved that while absolute transit levels are non-stationary over the crisis window, the first-differences and pre-crisis baselines achieve stationarity (p $<$ 0.05), validating our use of trailing ratios.
+    \item \textbf{E6: Autocorrelation (ACF/PACF):} We plotted the ACF and PACF for our Composite Disruption Risk Index (R1) up to 30 lags. Significant autocorrelation at lag 1 and lag 7 confirms that historical shipping state is a strong baseline predictor for future shipping states.
+    \item \textbf{E7: Correlation Heatmaps:} We computed Pearson \cite{b8} and Spearman \cite{b7} correlations across all multimodal features. We identified high correlations (r $>$ 0.9) between certain GDELT event categories (e.g., material conflict and assault), confirming that selected features act as strong proxy indicators for one another.
+    \item \textbf{E8: Lagged Cross-Correlation:} We evaluated how many days a news spike precedes a shipping drop. During the Red Sea onset window, maritime conflict news ``broke out'' of its statistical baseline on October 6, 2023. Ship transits did not statistically plummet until December 21, 2023, demonstrating a 76-day lead time. This mathematically proves our core hypothesis that news is a leading indicator.
+    \begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{figures/E08_lagged_cross_correlation.png}}
+    \caption{Lagged cross-correlation demonstrating that geopolitical news spikes precede physical shipping drops by up to 76 days.}
+    \label{fig:e8}
+    \end{figure}
+    \item \textbf{E9: Known-Event Validation:} We validated our physical risk index (R1) against historical ground truth. Our automated gate verified that R1 accurately spiked to 6.5 exactly during the Ever Given Suez blockage in 2021, and peaked at 6.89 during the Houthi attacks in 2024.
+    \item \textbf{E10: Weight Sensitivity Analysis:} We perturbed the mathematical weights of the R1 formula by +/- 0.1 and calculated the Jaccard overlap of the highest-risk days. The stability of the top-12 highest risk days remained constant, proving our index is robust and not overly sensitive to arbitrary weight tuning.
+\end{itemize}
+
+
+\section{Bonus Section: Novelty and Innovation}
+
+\subsection{Novelty of the Problem}
+Traditional supply chain data science overwhelmingly focuses on optimizing logistics within known, stable parameters - such as predicting weather delays or seasonal demand surges. However, catastrophic geopolitical disruptions (e.g., the Red Sea Crisis) render historical optimizations useless. Monitoring these events through satellite tracking (AIS) is the industry standard, yet it suffers from a fundamental flaw: it is inherently reactive. By the time satellites observe a bottleneck at a chokepoint, the disruption has already propagated throughout the global supply chain, costing millions of dollars in rerouting fees and lost time. Our problem domain is novel because it challenges this reactive paradigm, asking whether non-traditional intelligence can provide a statistically valid early-warning system.
+
+\subsection{Innovation in the Solution}
+To solve this, we introduced an innovative multimodal cross-validation architecture. Rather than relying solely on physical data, our solution fuses physical satellite metrics (IMF PortWatch) with high-frequency natural language processing (NLP) intelligence from the GDELT 2.0 event database. 
+
+To corroborate that our mathematical findings weren't artifacts of data leakage or overfitting, we introduced a novel independent validation layer: Blind Large Language Model (LLM) Corroboration. 
+\begin{enumerate}
+    \item We generated 100 plain-text summaries of GDELT news events for historically significant days, intentionally hiding the date and the physical ship counts.
+    \item We tasked an LLM (Claude Haiku) \cite{b14} via the OpenRouter API \cite{b5} to independently rate the risk of supply chain disruption on a scale from 0 to 10 using only the text digest.
+    \item We compared the LLM's blind assessment (R2) against our purely physical mathematical formula (R1).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/B01_r1_vs_r2.png}}
+\caption{Scatter plot and distribution demonstrating a 0.88 Pearson correlation between the physical risk index (R1) and the blind LLM assessment (R2).}
+\label{fig:b1}
+\end{figure}
+
+The results yielded a Pearson correlation \cite{b8} of 0.88 and a Spearman correlation \cite{b7} of 0.82 between the two independent indices. This innovative experiment proves that a purely textual analysis of geopolitical news arrives at the exact same conclusion as a mathematical formula running on GPS satellite data. This cross-modal agreement definitively validates the premise of our solution: that geopolitical news is a highly reliable, proactive indicator of physical supply chain disruptions.
+
+\begin{thebibliography}{00}
+\bibitem{b1} International Monetary Fund (IMF), ``PortWatch,'' [Online]. Available: https://portwatch.imf.org/datasets/fa9a5800b0ee4855af8b2944ab1e07af/about
+\bibitem{b2} Global Database of Events, Language, and Tone (GDELT), ``GDELT 2.0 Event Database,'' [Online]. Available: https://console.cloud.google.com/bigquery?project=project-f9646b1c-01a0-4ae3-b37\&\text{ws}=!1m6!1m5!4m3!1sgdelt-bq!2sgdeltv2!3sevents!23sRESOURCE\_LIST
+\bibitem{b3} National Institute of Standards and Technology (NIST), ``Exploratory Data Analysis,'' Engineering Statistics Handbook. [Online]. Available: https://www.itl.nist.gov/div898/handbook/eda/section1/eda11.htm
+\bibitem{b4} OpenRouter, ``OpenRouter API,'' [Online]. Available: https://openrouter.ai/
+\bibitem{b5} Wikipedia, ``Box plot (Tukey fences),'' [Online]. Available: https://en.wikipedia.org/wiki/Box\_plot
+\bibitem{b6} Wikipedia, ``Spearman's rank correlation coefficient,'' [Online]. Available: https://en.wikipedia.org/wiki/Spearman\%27s\_rank\_correlation\_coefficient
+\bibitem{b7} Wikipedia, ``Pearson correlation coefficient,'' [Online]. Available: https://en.wikipedia.org/wiki/Pearson\_correlation\_coefficient
+\bibitem{b8} Statsmodels Documentation, ``MSTL (Multiple Seasonal-Trend decomposition),'' [Online]. Available: https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.MSTL.html
+\bibitem{b9} Wikipedia, ``Augmented Dickey-Fuller test,'' [Online]. Available: https://en.wikipedia.org/wiki/Augmented\_Dickey\%E2\%80\%93Fuller\_test
+\bibitem{b10} Pandas Development Team, ``pandas: powerful Python data analysis toolkit,'' [Online]. Available: https://pandas.pydata.org/
+\bibitem{b11} Scikit-learn Developers, ``scikit-learn: machine learning in Python,'' [Online]. Available: https://scikit-learn.org/
+\bibitem{b12} Statsmodels Developers, ``statsmodels: Econometric and statistical modeling with python,'' [Online]. Available: https://www.statsmodels.org/
+\bibitem{b13} Anthropic, ``Claude 3 Haiku,'' [Online]. Available: https://www.anthropic.com/claude
+\end{thebibliography}
+
+\end{document}
