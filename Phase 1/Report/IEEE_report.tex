@@ -72,7 +72,7 @@ After initial preprocessing and temporal target-trimming of the multimodal merge
 
 
 \section{Data Cleaning and Processing}
-To prepare the raw datasets for predictive modeling, we constructed an automated preprocessing pipeline consisting of 10 distinct cleaning operations utilizing the \textit{pandas} \cite{b11} and \textit{scikit-learn} \cite{b12} libraries. These steps ensure logical integrity, standardizes formats, and successfully merges the disparate multimodal data into a single, clean daily time-series of 2,627 rows.
+To prepare the raw datasets for predictive modeling, we constructed an automated preprocessing pipeline consisting of 10 distinct cleaning operations utilizing the \textit{pandas} \cite{b10} and \textit{scikit-learn} \cite{b11} libraries. These steps ensure logical integrity, standardizes formats, and successfully merges the disparate multimodal data into a single, clean daily time-series of 2,627 rows.
 
 \begin{itemize}
     \item \textbf{C1: Chronological Sorting and Datetime Standardization:} The raw PortWatch data shipped unsorted. We parsed date strings into unified datetime objects and enforced strict chronological sorting across both datasets.
@@ -89,21 +89,21 @@ To prepare the raw datasets for predictive modeling, we constructed an automated
 
 
 \section{Exploratory Data Analysis (EDA)}
-Following data cleaning, we conducted 10 exploratory data analysis operations \cite{b3,b4} to validate our mathematical assumptions, uncover seasonal trends, and mathematically prove the relationship between news and shipping.
+Following data cleaning, we conducted 10 exploratory data analysis operations \cite{b3} to validate our mathematical assumptions, uncover seasonal trends, and mathematically prove the relationship between news and shipping.
 
 \begin{itemize}
     \item \textbf{E1: Descriptive Statistics:} We calculated summary statistics (mean, median, standard deviation, skew) across all chokepoints. We observed an average of $\sim$52 transits/day at Bab el-Mandeb, $\sim$53/day at the Suez Canal, and $\sim$62/day at the Cape of Good Hope, providing a clear baseline for normal operations.
-    \item \textbf{E2: Distribution Analysis and Tukey Fences:} We plotted histograms and box plots to observe the shift in transit volumes between the pre-crisis training period and the test period. We established 1.5x IQR Tukey fences \cite{b6}, clearly revealing statistical outliers during the 2024 Red Sea crisis.
+    \item \textbf{E2: Distribution Analysis and Tukey Fences:} We plotted histograms and box plots to observe the shift in transit volumes between the pre-crisis training period and the test period. We established 1.5x IQR Tukey fences \cite{b5}, clearly revealing statistical outliers during the 2024 Red Sea crisis.
     \item \textbf{E3: Multi-Year Time-Series Overlay:} We plotted a dual-panel time series overlaying shipping transits and daily conflict events. The correlation is visible in these graphs as massive drops in Bab el-Mandeb transits align directly with spikes in maritime conflict events.
     \begin{figure}[htbp]
     \centerline{\includegraphics[width=\linewidth]{figures/E03_timeseries_overlay.png}}
     \caption{Dual-panel time series overlaying physical shipping transits with daily GDELT conflict events.}
     \label{fig:e3}
     \end{figure}
-    \item \textbf{E4: Seasonal Decomposition (MSTL):} Using MSTL (Multiple Seasonal-Trend decomposition using Loess) \cite{b9} via the \textit{statsmodels} library \cite{b13}, we decomposed transit volumes into weekly and annual cycles. We found day-of-week spreads are relatively small ($\sim$2-4\%), but annual seasonality accounts for a massive 55\% spread at the Cape of Good Hope, which the model must account for.
-    \item \textbf{E5: Stationarity Testing (ADF):} We applied the Augmented Dickey-Fuller test \cite{b10, b13} to our features. Results proved that while absolute transit levels are non-stationary over the crisis window, the first-differences and pre-crisis baselines achieve stationarity (p $<$ 0.05), validating our use of trailing ratios.
+    \item \textbf{E4: Seasonal Decomposition (MSTL):} Using MSTL (Multiple Seasonal-Trend decomposition using Loess) \cite{b8} via the \textit{statsmodels} library \cite{b12}, we decomposed transit volumes into weekly and annual cycles. We found day-of-week spreads are relatively small ($\sim$2-4\%), but annual seasonality accounts for a massive 55\% spread at the Cape of Good Hope, which the model must account for.
+    \item \textbf{E5: Stationarity Testing (ADF):} We applied the Augmented Dickey-Fuller test \cite{b9, b12} to our features. Results proved that while absolute transit levels are non-stationary over the crisis window, the first-differences and pre-crisis baselines achieve stationarity (p $<$ 0.05), validating our use of trailing ratios.
     \item \textbf{E6: Autocorrelation (ACF/PACF):} We plotted the ACF and PACF for our Composite Disruption Risk Index (R1) up to 30 lags. Significant autocorrelation at lag 1 and lag 7 confirms that historical shipping state is a strong baseline predictor for future shipping states.
-    \item \textbf{E7: Correlation Heatmaps:} We computed Pearson \cite{b8} and Spearman \cite{b7} correlations across all multimodal features. We identified high correlations (r $>$ 0.9) between certain GDELT event categories (e.g., material conflict and assault), confirming that selected features act as strong proxy indicators for one another.
+    \item \textbf{E7: Correlation Heatmaps:} We computed Pearson \cite{b7} and Spearman \cite{b6} correlations across all multimodal features. We identified high correlations (r $>$ 0.9) between certain GDELT event categories (e.g., material conflict and assault), confirming that selected features act as strong proxy indicators for one another.
     \item \textbf{E8: Lagged Cross-Correlation:} We evaluated how many days a news spike precedes a shipping drop. During the Red Sea onset window, maritime conflict news ``broke out'' of its statistical baseline on October 6, 2023. Ship transits did not statistically plummet until December 21, 2023, demonstrating a 76-day lead time. This mathematically proves our core hypothesis that news is a leading indicator.
     \begin{figure}[htbp]
     \centerline{\includegraphics[width=\linewidth]{figures/E08_lagged_cross_correlation.png}}
@@ -126,7 +126,7 @@ To solve this, we introduced an innovative multimodal cross-validation architect
 To corroborate that our mathematical findings weren't artifacts of data leakage or overfitting, we introduced a novel independent validation layer: Blind Large Language Model (LLM) Corroboration. 
 \begin{enumerate}
     \item We generated 100 plain-text summaries of GDELT news events for historically significant days, intentionally hiding the date and the physical ship counts.
-    \item We tasked an LLM (Claude Haiku) \cite{b14} via the OpenRouter API \cite{b5} to independently rate the risk of supply chain disruption on a scale from 0 to 10 using only the text digest.
+    \item We tasked an LLM (Claude Haiku) \cite{b13} via the OpenRouter API \cite{b4} to independently rate the risk of supply chain disruption on a scale from 0 to 10 using only the text digest.
     \item We compared the LLM's blind assessment (R2) against our purely physical mathematical formula (R1).
 \end{enumerate}
 
@@ -136,7 +136,7 @@ To corroborate that our mathematical findings weren't artifacts of data leakage 
 \label{fig:b1}
 \end{figure}
 
-The results yielded a Pearson correlation \cite{b8} of 0.88 and a Spearman correlation \cite{b7} of 0.82 between the two independent indices. This innovative experiment proves that a purely textual analysis of geopolitical news arrives at the exact same conclusion as a mathematical formula running on GPS satellite data. This cross-modal agreement definitively validates the premise of our solution: that geopolitical news is a highly reliable, proactive indicator of physical supply chain disruptions.
+The results yielded a Pearson correlation \cite{b7} of 0.88 and a Spearman correlation \cite{b6} of 0.82 between the two independent indices. This innovative experiment proves that a purely textual analysis of geopolitical news arrives at the exact same conclusion as a mathematical formula running on GPS satellite data. This cross-modal agreement definitively validates the premise of our solution: that geopolitical news is a highly reliable, proactive indicator of physical supply chain disruptions.
 
 \begin{thebibliography}{00}
 \bibitem{b1} International Monetary Fund (IMF), ``PortWatch,'' [Online]. Available: https://portwatch.imf.org/datasets/fa9a5800b0ee4855af8b2944ab1e07af/about
