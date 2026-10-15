@@ -1,0 +1,71 @@
+{
+  "model": "Ridge",
+  "features": [
+    "bem_n_total",
+    "suez_n_total",
+    "cape_n_total",
+    "bem_ma7",
+    "suez_ma7",
+    "cape_ma7",
+    "bem_ratio365",
+    "suez_ratio365",
+    "cape_ratio365",
+    "drop_bem",
+    "drop_suez",
+    "transit_drop",
+    "cape_uplift",
+    "news_maritime_conflict",
+    "news_maritime_conflict_lag1",
+    "news_maritime_conflict_lag3",
+    "news_maritime_conflict_lag7",
+    "news_conflict_score_lag7",
+    "news_yemen_abroad_conflict_lag1",
+    "news_yemen_abroad_conflict_lag7",
+    "news_tone_mean_lag1",
+    "news_outage"
+  ],
+  "best_params": {
+    "alpha": 10
+  },
+  "cv_rmse": 1.0960697555652605,
+  "baseline_cv_rmse": 1.3619396060229092,
+  "train": {
+    "MAE": 0.48592194064522054,
+    "RMSE": 0.689992276321951,
+    "R2": 0.7937861382488177
+  },
+  "test": {
+    "MAE": 0.7524898928671572,
+    "RMSE": 0.9165122149255165,
+    "R2": -0.445422745443101
+  },
+  "baseline_test": {
+    "MAE": 0.724249842609527,
+    "RMSE": 0.8368359222246923,
+    "R2": -0.2050331623171293
+  },
+  "coefficients": {
+    "bem_n_total": 0.60966,
+    "suez_n_total": 0.601517,
+    "cape_n_total": -0.049967,
+    "bem_ma7": -0.793608,
+    "suez_ma7": -0.223959,
+    "cape_ma7": 0.208948,
+    "bem_ratio365": -0.357546,
+    "suez_ratio365": -0.477285,
+    "cape_ratio365": -0.079582,
+    "drop_bem": 0.223576,
+    "drop_suez": 0.065089,
+    "transit_drop": 0.162248,
+    "cape_uplift": 0.156241,
+    "news_maritime_conflict": 0.009162,
+    "news_maritime_conflict_lag1": 0.042597,
+    "news_maritime_conflict_lag3": 0.007856,
+    "news_maritime_conflict_lag7": 0.191485,
+    "news_conflict_score_lag7": 0.026753,
+    "news_yemen_abroad_conflict_lag1": 0.019271,
+    "news_yemen_abroad_conflict_lag7": -0.055777,
+    "news_tone_mean_lag1": -0.038342,
+    "news_outage": -0.00109
+  }
+}
