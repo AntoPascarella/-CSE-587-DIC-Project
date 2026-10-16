@@ -1,0 +1,13 @@
+# Phase 2 notebooks (src/*.ipynb); Phase 1 data must be in ../Phase 1/data/processed
+pandas>=2.2,<3
+numpy>=2.0
+pyarrow>=15
+scikit-learn>=1.4     # root_mean_squared_error
+matplotlib>=3.8
+seaborn>=0.13
+prophet>=1.1          # A6; ships its own CmdStan build, no compiler needed
+
+# Running the notebooks
+nbformat>=5.9
+nbconvert>=7.16
+ipykernel>=6.29

@@ -1,0 +1,207 @@
+{
+  "model": "kNN",
+  "n_features": 101,
+  "features": [
+    "bem_n_container",
+    "bem_n_dry_bulk",
+    "bem_n_general_cargo",
+    "bem_n_roro",
+    "bem_n_tanker",
+    "bem_n_total",
+    "bem_capacity_container",
+    "bem_capacity_dry_bulk",
+    "bem_capacity_general_cargo",
+    "bem_capacity_roro",
+    "bem_capacity_tanker",
+    "bem_capacity",
+    "suez_n_container",
+    "suez_n_dry_bulk",
+    "suez_n_general_cargo",
+    "suez_n_roro",
+    "suez_n_tanker",
+    "suez_n_total",
+    "suez_capacity_container",
+    "suez_capacity_dry_bulk",
+    "suez_capacity_general_cargo",
+    "suez_capacity_roro",
+    "suez_capacity_tanker",
+    "suez_capacity",
+    "cape_n_container",
+    "cape_n_dry_bulk",
+    "cape_n_general_cargo",
+    "cape_n_roro",
+    "cape_n_tanker",
+    "cape_n_total",
+    "cape_capacity_container",
+    "cape_capacity_dry_bulk",
+    "cape_capacity_general_cargo",
+    "cape_capacity_roro",
+    "cape_capacity_tanker",
+    "cape_capacity",
+    "news_events",
+    "news_mentions",
+    "news_articles",
+    "news_conflict_score",
+    "news_goldstein_mean",
+    "news_tone_mean",
+    "news_material_conflict",
+    "news_capped_events",
+    "news_maritime_events",
+    "news_maritime_conflict",
+    "news_yemen_abroad_events",
+    "news_yemen_abroad_conflict",
+    "news_sources",
+    "news_assault",
+    "news_coerce",
+    "news_threaten",
+    "news_protest",
+    "news_cooperate",
+    "news_geo_yem",
+    "news_geo_som",
+    "news_geo_dji",
+    "news_geo_eri",
+    "news_geo_other",
+    "news_outage",
+    "bem_ma7",
+    "bem_ma365",
+    "bem_ratio365",
+    "suez_ma7",
+    "suez_ma365",
+    "suez_ratio365",
+    "cape_ma7",
+    "cape_ma365",
+    "cape_ratio365",
+    "news_events_lag1",
+    "news_events_lag3",
+    "news_events_lag7",
+    "news_conflict_score_lag1",
+    "news_conflict_score_lag3",
+    "news_conflict_score_lag7",
+    "news_tone_mean_lag1",
+    "news_tone_mean_lag3",
+    "news_tone_mean_lag7",
+    "news_goldstein_mean_lag1",
+    "news_goldstein_mean_lag3",
+    "news_goldstein_mean_lag7",
+    "news_material_conflict_lag1",
+    "news_material_conflict_lag3",
+    "news_material_conflict_lag7",
+    "news_assault_lag1",
+    "news_assault_lag3",
+    "news_assault_lag7",
+    "news_geo_yem_lag1",
+    "news_geo_yem_lag3",
+    "news_geo_yem_lag7",
+    "news_maritime_conflict_lag1",
+    "news_maritime_conflict_lag3",
+    "news_maritime_conflict_lag7",
+    "news_yemen_abroad_conflict_lag1",
+    "news_yemen_abroad_conflict_lag3",
+    "news_yemen_abroad_conflict_lag7",
+    "drop_bem",
+    "drop_suez",
+    "transit_drop",
+    "cape_uplift",
+    "r1"
+  ],
+  "best_params": {
+    "metric": "euclidean",
+    "n_neighbors": 10
+  },
+  "cv_rmse": 1.1474457063609205,
+  "baseline_cv_rmse": 1.3619396060229092,
+  "cv_grid": [
+    {
+      "metric": "euclidean",
+      "n_neighbors": 5,
+      "cv_rmse": 1.1626267657654288,
+      "cv_rmse_std": 0.6516969983422566
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 10,
+      "cv_rmse": 1.1474457063609205,
+      "cv_rmse_std": 0.689388351930982
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 20,
+      "cv_rmse": 1.1617285251579201,
+      "cv_rmse_std": 0.7476461697374516
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 50,
+      "cv_rmse": 1.2224922640121392,
+      "cv_rmse_std": 0.8680159352036367
+    },
+    {
+      "metric": "manhattan",
+      "n_neighbors": 5,
+      "cv_rmse": 1.1593010607496539,
+      "cv_rmse_std": 0.6523748917619493
+    },
+    {
+      "metric": "manhattan",
+      "n_neighbors": 10,
+      "cv_rmse": 1.1531123641680714,
+      "cv_rmse_std": 0.7055659919505829
+    },
+    {
+      "metric": "manhattan",
+      "n_neighbors": 20,
+      "cv_rmse": 1.1622185043667455,
+      "cv_rmse_std": 0.7466296552530111
+    },
+    {
+      "metric": "manhattan",
+      "n_neighbors": 50,
+      "cv_rmse": 1.2145853310905916,
+      "cv_rmse_std": 0.8554710237608325
+    }
+  ],
+  "train": {
+    "MAE": 0.4349862348252,
+    "RMSE": 0.617593984401887,
+    "R2": 0.8347903120242176
+  },
+  "test": {
+    "MAE": 1.2884662285898714,
+    "RMSE": 1.4227252856605022,
+    "R2": -2.4830561040456645
+  },
+  "baseline_test": {
+    "MAE": 0.724249842609527,
+    "RMSE": 0.8368359222246923,
+    "R2": -0.2050331623171293
+  },
+  "neighbour_year_share": {
+    "Jun-Sep 2026 decline (98 days)": {
+      "2019": 0.0,
+      "2024": 1.0
+    },
+    "Jan-May 2025 (151 days)": {
+      "2019": 0.0523,
+      "2024": 0.9477
+    },
+    "share of train rows": {
+      "2019": 0.0924,
+      "2024": 0.1818
+    }
+  },
+  "n_level_features": 42,
+  "posthoc_relative_only": {
+    "n_features": 59,
+    "best_params": {
+      "metric": "euclidean",
+      "n_neighbors": 10
+    },
+    "cv_rmse": 1.2426226473707325,
+    "test": {
+      "MAE": 0.6775096752396349,
+      "RMSE": 0.9103014487620389,
+      "R2": -0.42589923993847423
+    },
+    "share_neighbours_2024": 0.12084690553745929
+  }
+}
