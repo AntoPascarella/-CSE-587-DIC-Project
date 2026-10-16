@@ -1,0 +1,202 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Forecasting Maritime Supply Chain Disruptions via Geopolitical News Intelligence: Phase 2 Modeling}
+
+\author{\IEEEauthorblockN{Raghav Jethaliya (50750689)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+rjethali@buffalo.edu}
+\and
+\IEEEauthorblockN{Antonio Pascarella (50756600)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+apascare@buffalo.edu}
+\and
+\IEEEauthorblockN{Anirudh Konduri (50752277)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+akonduri@buffalo.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Phase 1 built a daily risk index, R1, for the Red Sea shipping route from IMF PortWatch transit counts, and found that maritime conflict news in GDELT broke out of its baseline 76 days before the 2023 Bab el-Mandeb collapse. In Phase 2 we train models to predict R1 seven days ahead from transit and news features, using ridge regression, support vector regression, k-nearest neighbours and Prophet. All four beat a predict-the-mean baseline in time-series cross-validation on 2019 to 2024, with the best (linear SVR) cutting RMSE by 25\%. None of them beats the baseline on the 2025 to 2026 test window. The reason is a regime change: Red Sea traffic never recovered after 2024, so raw transit counts stay at crisis levels while R1, which is measured against a rolling one-year baseline, returns to normal. R1's week-ahead persistence falls from 0.84 on the training years to 0.10 on test. The models still give a consistent answer to our main research question. Maritime conflict news at a 7-day lag carries positive weight in both the ridge model (+0.19 per standard deviation) and Prophet (+0.31), while lags of 0 to 3 days carry almost none.
+\end{abstract}
+
+\begin{IEEEkeywords}
+supply chain risk, time-series forecasting, ridge regression, support vector regression, k-nearest neighbours, Prophet, GDELT, PortWatch
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Roughly 12 to 15\% of world trade passes through the Bab el-Mandeb Strait and the Suez Canal. When attacks on shipping began in late 2023, carriers diverted to the Cape of Good Hope, adding one to two weeks per voyage. Satellite tracking shows such a diversion only after ships have already turned around. Our project asks whether news about the region can warn of it earlier.
+
+Phase 1 assembled a clean daily dataset of 2,627 days (June 2019 to September 2026) joining PortWatch transit counts \cite{portwatch} for the three chokepoints with aggregated GDELT 2.0 event counts \cite{gdelt}, and defined a composite risk index R1 on a 0 to 10 scale. Its exploratory analysis found strong week-to-week autocorrelation in R1 (lag-1 ACF 0.82, lag-7 ACF 0.79) and a 76-day lead of maritime conflict news over the transit drop. Phase 2 turns these findings into predictive models. We test three research questions carried over from Phase 1:
+
+\begin{itemize}
+\item RQ1: do news signals still carry weight for R1 seven days ahead once current transit levels are known?
+\item RQ2: at what lag does news matter most?
+\item RQ3: does a Red Sea transit drop go together with a Cape of Good Hope uplift, as rerouting would imply?
+\end{itemize}
+
+This report covers four of the six planned algorithms: ridge regression and support vector regression (SVR) on a trimmed feature set, k-nearest neighbours (kNN) on the full feature set, and Prophet, a decomposable time-series model from outside the course. Section~\ref{sec:setup} describes the data and evaluation protocol, Section~\ref{sec:models} covers each algorithm, and Section~\ref{sec:compare} compares them and answers the research questions.
+
+\section{Data and Experimental Setup}
+\label{sec:setup}
+
+\subsection{Target}
+R1 combines two components computed from PortWatch transit counts only, each relative to a 365-day trailing mean: TransitDrop, the average shortfall of Bab el-Mandeb and Suez transits below their baseline, and CapeUplift, the excess of Cape transits above theirs. With both components scaled to their training-period range,
+\begin{equation}
+R1_t = \mathrm{clip}\big(10\,(0.65\,\mathrm{TransitDrop}_t + 0.35\,\mathrm{CapeUplift}_t),\;0,\;10\big).
+\end{equation}
+No news column enters R1, so news features cannot leak into the target. The prediction target is $R1_{t+7}$, the index one week after the day the features describe.
+
+\subsection{Split, features and scaling}
+The training split runs from 2019-06-29 to 2024-12-31 (2,013 days) and includes the whole 2023 to 2024 Red Sea crisis. The test split runs from 2025-01-01 to 2026-09-06 (614 days) and includes a smaller decline in Bab el-Mandeb traffic from June 2026. All numeric features were standardised in Phase 1 with a scaler fitted on training rows only.
+
+We use two feature sets. The full set has 101 columns after dropping four constant ones: daily transit counts and cargo capacity by vessel type for each chokepoint (36), 7-day and 365-day moving averages and baseline ratios (9), the four R1 components and today's R1 (5), 23 daily GDELT aggregates and the news-outage flag (24), and lags of 1, 3 and 7 days for nine news series (27). The Phase 1 correlation analysis found that three CAMEO-derived counts (assault, material conflict and the conflict score) correlate at $r \geq 0.98$. Because this destabilises linear coefficients, the linear and kernel models use a trimmed set of 22 features: transit levels, moving averages, ratios and R1 components (13), maritime conflict news at lags 0, 1, 3 and 7, the lag-7 conflict score, Yemen-abroad conflict at lags 1 and 7, lag-1 tone, and the news-outage flag. Tree and neighbour models take the full set.
+
+\subsection{Protocol}
+Every hyperparameter is chosen by 5-fold \texttt{TimeSeriesSplit} cross-validation on the training rows \cite{sklearn}: each fold trains on an expanding window of the past and validates on the next block, so no future information reaches training. The selected model is refitted on all training rows and scored once on the test split. We report mean absolute error (MAE), root mean squared error (RMSE) and $R^2$. The baseline predicts the training mean of the target (1.082) for every day. Its CV RMSE is 1.362 and its test RMSE is 0.837. A useful model has to beat it.
+
+\section{Algorithms}
+\label{sec:models}
+
+\subsection{Ridge regression (in class)}
+
+\textit{Justification.} Ridge regression \cite{hoerl1970} is linear least squares with an L2 penalty on the coefficients. It answers RQ1 in the most direct way possible: the signed coefficient on lag-7 maritime conflict news says whether last week's news moves next week's risk with transit levels held fixed. The penalty keeps coefficients stable among the transit features that remain correlated after trimming.
+
+\textit{Tuning.} The only hyperparameter is $\alpha \in \{0.01, 0.1, 1, 10, 100\}$. CV RMSE falls from 1.346 at $\alpha=0.01$ to 1.096 at $\alpha=10$, 20\% below the baseline, while training-fold RMSE stays near 0.63 for every $\alpha$. The gain from regularisation is therefore a reduction in variance.
+
+\textit{Effectiveness.} Training $R^2$ is 0.79. On test, ridge reaches MAE 0.752, RMSE 0.917 and $R^2=-0.45$, against 0.724, 0.837 and $-0.21$ for the baseline. Its predictions sit 0.34 above the truth on average. Some signal survives: test predictions correlate 0.18 with the actual values and rise in the right place, from a mean of 0.99 before the June 2026 decline to 1.49 during it (actual 0.67 to 1.07).
+
+\textit{Insight.} Fig.~\ref{fig:ridge} ranks the coefficients. Lag-7 maritime conflict news has the largest news coefficient (+0.19 per standard deviation, 9th of 22 overall), while the same series at lags 0, 1 and 3 gets 0.01, 0.04 and 0.01. For RQ3, the Bab el-Mandeb and Suez baseline ratios are negative ($-0.36$ and $-0.48$), so traffic below its yearly norm raises next week's risk, and the Cape 7-day mean ($+0.21$) and Cape uplift ($+0.16$) push the same way. A Red Sea drop and a Cape rise both raise predicted risk, which fits a rerouting story. Correlated pairs such as \texttt{bem\_ma7} ($-0.79$) and \texttt{bem\_n\_total} ($+0.61$) split their weight with opposite signs and should be read together.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{ridge_coefs.png}}
+\caption{Ridge coefficients ($\alpha=10$) on the 22 trimmed features, in R1 points at $t+7$ per standard deviation of each feature.}
+\label{fig:ridge}
+\end{figure}
+
+\subsection{Support vector regression (in class)}
+
+\textit{Justification.} SVR \cite{drucker1997, smola2004} fits a function that ignores errors smaller than $\varepsilon$ and penalises larger ones linearly, so the few extreme crisis days pull on the fit less than they do under ridge's squared loss. With an RBF kernel it can also model non-linear relationships. Running it on the same 22 features as ridge tests whether the trimmed space holds non-linear signal.
+
+\textit{Tuning.} We searched kernel $\in$ \{linear, RBF\}, $C \in \{0.1, 1, 10\}$ and $\varepsilon \in \{0.05, 0.1, 0.5\}$, 18 combinations in all. The best setting is a linear kernel with $C=1$ and $\varepsilon=0.1$, with CV RMSE 1.024, 25\% below the baseline and the best of the four models. The best RBF setting reaches 1.070, so the kernel adds nothing here. 1,678 of 2,013 training rows (83\%) end up as support vectors. Daily R1 is noisy enough that almost every row lies outside the tube, so the model is not sparse.
+
+\textit{Effectiveness.} Training $R^2$ is 0.79. Test MAE is 0.737, RMSE 0.906 and $R^2=-0.41$, slightly better than ridge but still short of the baseline. The bias is similar (+0.29), and predictions again rise during the 2026 decline, from 0.95 to 1.44.
+
+\textit{Insight.} Test predictions from SVR and ridge correlate at 0.99 (Fig.~\ref{fig:svr}). Two different loss functions land on nearly the same linear function, so the relationship ridge found is robust to the choice of loss. The gap to the baseline points to the shift between training and test data rather than to model choice. Residuals are larger on the 2024 crisis days, so errors are heteroscedastic.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.85\textwidth]{svr_test_pred.png}}
+\caption{Test window: actual $R1_{t+7}$ with SVR (linear kernel) and ridge predictions. The shaded band is the June to September 2026 Bab el-Mandeb decline.}
+\label{fig:svr}
+\end{figure*}
+
+\subsection{k-nearest neighbours (in class)}
+
+\textit{Justification.} kNN regression \cite{cover1967} predicts the average target of the $k$ training days whose features are closest to the query day. It makes no assumption about the shape of the relationship, and every prediction can be traced to real historical days. That makes it a direct test of whether the 2026 decline resembles the 2024 crisis.
+
+\textit{Tuning.} We searched $k \in \{5, 10, 20, 50\}$ with Euclidean and Manhattan distance on the full 101-feature set. No re-scaling was needed because the Phase 1 scaler was fitted on training rows. The best setting is $k=10$ with Euclidean distance, at CV RMSE 1.147, 16\% below the baseline. The two metrics differ by less than 0.01 at every $k$. Error is flat between $k=5$ and $k=20$ and rises at $k=50$, where the average starts to pull in days from other regimes.
+
+\textit{Effectiveness.} kNN is the weakest model on test: MAE 1.288, RMSE 1.423, $R^2=-2.48$. Its training $R^2$ of 0.84 is inflated, since each training day is its own nearest neighbour. Fig.~\ref{fig:knnscatter} shows the failure: the test points (orange) sit mostly between 1 and 3 whatever the actual value. The mean prediction is 1.89 before the 2026 decline (actual 0.67) and 2.02 during it (actual 1.07).
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.85\linewidth]{knn_pred_vs_actual.png}}
+\caption{kNN ($k=10$): predicted against actual $R1_{t+7}$ for training days (blue) and test days (orange).}
+\label{fig:knnscatter}
+\end{figure}
+
+\textit{Insight.} For the three test days with the highest actual R1 (2026-06-09, 2026-04-25 and 2025-04-23), all fifteen nearest neighbours fall between September and December 2024. That looks like the model has found genuine analogues. A control rules that out: test days from the calm months of January to May 2025 also draw 95\% of their neighbours from 2024, though 2024 is only 18\% of the training rows (Fig.~\ref{fig:knnyears}).
+
+The cause is a level shift. Bab el-Mandeb transits in the test window average about 34 a day, close to the 2024 average of 33 and far below the 54 to 74 of 2019 to 2023. R1, by contrast, is measured against a rolling 365-day baseline that has caught up, so its test mean (0.74) is close to the pre-crisis level. 42 of the 101 features are raw counts, capacities or moving averages. On these, every test day resembles 2024, they dominate the Euclidean distance, and kNN borrows 2024's crisis-level R1. As a post-hoc check, chosen after seeing the test result and therefore not used for model selection, we removed those 42 columns. The share of 2024 neighbours fell to 12\% and test RMSE to 0.910, level with SVR. Cross-validation could not have found this variant: its CV RMSE is worse (1.243), because no training fold contains a post-crisis period. Features normalised to a rolling baseline carry over between regimes, and raw levels do not.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{knn_neighbour_years.png}}
+\caption{Year of the 10 nearest training days for test days in the 2026 decline and in calm January to May 2025, against each year's share of training rows.}
+\label{fig:knnyears}
+\end{figure}
+
+\subsection{Prophet (outside class)}
+
+\textit{Justification.} Prophet \cite{taylor2018} models a series as a piecewise-linear trend plus Fourier-series weekly and yearly seasonality plus linear terms for external regressors, fitted with Stan. Phase 1 found weekly and annual cycles in transit volumes and a structural break in 2024, which is the structure Prophet assumes. Its changepoints should locate the crisis without supervision, and its regressor coefficients give a second estimate for RQ1. We used two regressors from the trimmed set, lag-7 maritime conflict news and the lag-7 conflict score. Unlike the other models, Prophet does not see the current transit state, only the calendar and these two news series.
+
+\textit{Tuning.} The plan was to tune only \texttt{changepoint\_prior\_scale} $\in \{0.05, 0.1, 0.5\}$, which controls trend flexibility. Prophet's default \texttt{changepoint\_range} of 0.8 also forbids changepoints in the last 20\% of the history, which here begins on 2023-11-24 and covers almost the entire crisis. We therefore added \texttt{changepoint\_range} $\in \{0.8, 0.95\}$ to the grid. Cross-validation chose range 0.95 with prior scale 0.05 (CV RMSE 1.302, 4\% below the baseline). The grid also showed the risk of a flexible trend: with range 0.95 and prior scale 0.5, RMSE on the last fold reached 10.9 as the trend followed the latest swing. Predictions are clipped at 0, the floor of R1.
+
+\textit{Effectiveness.} Training $R^2$ is 0.80, but test MAE is 0.730, RMSE 1.020 and $R^2=-0.79$. Fig.~\ref{fig:prophet} shows why. The forecast follows R1 down through the first months of 2025, but the trend keeps falling (from 1.61 at the end of training to $-6.44$ by September 2026), and 478 of 614 test forecasts are clipped to zero. Prophet predicts zero throughout the 2026 decline. Prophet extends its last trend slope indefinitely, and R1 is a bounded index that returns to its mean. A post-hoc comparison shows the effect from both sides. With the default changepoint range, the last slope is the 2023 rise, and the test forecast averages 4.07 (RMSE 3.56). With no trend at all, test RMSE is 0.987, still above the baseline.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.85\textwidth]{prophet_forecast.png}}
+\caption{Prophet forecast over the full timeline with its 80\% interval. Training ends at the dotted line.}
+\label{fig:prophet}
+\end{figure*}
+
+\textit{Insight.} On the training years the decomposition is informative even though the forecast is not. The five largest trend changepoints (Fig.~\ref{fig:changepoints}) are three upward ones in June, September and November 2023 and two downward ones in April and July 2024. The 2023-11-20 changepoint falls one day after the Galaxy Leader hijacking, and the downward pair marks the easing of the crisis. The June and September 2023 changepoints come before any rise in actual R1, which stays flat until December. They reflect the linear trend ramping up to meet the December jump, not an early warning. The six-day Ever Given blockage in 2021 produced no changepoint, which is the right behaviour for a trend model. Weekly seasonality is negligible (0.09 R1 points peak to trough). Yearly seasonality spans about 1.0 and peaks in March, the month of the 2024 crisis peak, so with only one crisis in 5.5 years part of it is probably the crisis absorbed as seasonality. The lag-7 maritime conflict coefficient is +0.31 per standard deviation. The lag-7 conflict score is near zero ($-0.01$) once maritime news is in the model.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{prophet_changepoints.png}}
+\caption{Prophet trend on the training years with its five largest changepoints and the Phase 1 reference events (EG Ever Given, GL Galaxy Leader, MK Maersk pause, US US-UK strikes, RS start of the Red Sea crisis window).}
+\label{fig:changepoints}
+\end{figure}
+
+\section{Comparison and Research Questions}
+\label{sec:compare}
+
+Table~\ref{tab:compare} puts the four models side by side. Every model beats the baseline in cross-validation, and none beats it on test. SVR and ridge rank first and second on both, so cross-validation is informative about which models are better, but it is far too optimistic about absolute accuracy. kNN and Prophet swap places at the bottom.
+
+\begin{table}[htbp]
+\caption{Cross-validation and test results. CV is mean RMSE over five time-series folds on 2019 to 2024.}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & CV RMSE & Test MAE & Test RMSE & Test $R^2$ \\
+\midrule
+Baseline (train mean) & 1.362 & 0.724 & 0.837 & $-0.21$ \\
+Ridge ($\alpha=10$) & 1.096 & 0.752 & 0.917 & $-0.45$ \\
+SVR (linear) & 1.024 & 0.737 & 0.906 & $-0.41$ \\
+kNN ($k=10$) & 1.147 & 1.288 & 1.423 & $-2.48$ \\
+Prophet & 1.302 & 0.730 & 1.020 & $-0.79$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gap between the two columns has one main cause. On the training split the correlation between $R1_t$ and $R1_{t+7}$ is 0.84, but almost all of it comes from 2024, when R1 sat between 3 and 6 for months. In the calm years 2019 to 2023 it is 0.25, and on the test split it is 0.10. Every model learned how to forecast a crisis, and the test window contains only noise around a low level and a small decline. The models that keep their errors low on test (SVR and ridge) are the ones that track the 2026 decline in the right direction. The two that fail worst do so for identifiable reasons: kNN matches on raw transit levels that no longer mean what they meant in 2024, and Prophet extrapolates a trend.
+
+RQ1 and RQ2: the two models with interpretable news weights agree. Lag-7 maritime conflict news has a positive coefficient in ridge (+0.19) and in Prophet (+0.31), and is the strongest news term in both. In ridge the same series at lags 0, 1 and 3 is close to zero. So news does carry weight a week ahead once transits are known, and the weight is concentrated at the 7-day lag. That is consistent with the Phase 1 finding that news leads transit drops by weeks rather than days. The size of the effect should be read with care, since neither model beats the baseline on test.
+
+RQ3: ridge gives negative weights to the Bab el-Mandeb and Suez baseline ratios and positive weights to Cape traffic and Cape uplift. A Red Sea shortfall and a Cape surplus both raise predicted risk, as rerouting would imply.
+
+\section{Conclusion}
+
+Four models trained on the 2019 to 2024 data each cut cross-validated RMSE by between 4\% and 25\% against the mean baseline, with linear SVR the best. None of them carries this gain into 2025 and 2026, because the test period is a different regime: transit levels stayed at crisis lows while the risk index returned to normal, and week-ahead persistence almost vanished. The analysis of why each model fails is itself a finding. Features expressed relative to a rolling baseline transfer across regimes, raw levels do not, and trend extrapolation does not suit a mean-reverting index. These are the main constraints for the remaining tree-based models. On the substantive question, ridge and Prophet agree that maritime conflict news at a 7-day lag raises next week's risk index, while news at shorter lags adds little.
+
+\begin{thebibliography}{00}
+\bibitem{portwatch} International Monetary Fund, ``PortWatch: Daily chokepoint transit calls and trade volume estimates,'' [Online]. Available: https://portwatch.imf.org/
+\bibitem{gdelt} K. Leetaru and P. A. Schrodt, ``GDELT: Global data on events, location, and tone, 1979--2012,'' in \textit{Proc. ISA Annual Convention}, 2013.
+\bibitem{sklearn} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{hoerl1970} A. E. Hoerl and R. W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' \textit{Technometrics}, vol. 12, no. 1, pp. 55--67, 1970.
+\bibitem{drucker1997} H. Drucker, C. J. C. Burges, L. Kaufman, A. Smola, and V. Vapnik, ``Support vector regression machines,'' in \textit{Advances in Neural Information Processing Systems 9}, 1997, pp. 155--161.
+\bibitem{smola2004} A. J. Smola and B. Sch\"{o}lkopf, ``A tutorial on support vector regression,'' \textit{Statistics and Computing}, vol. 14, no. 3, pp. 199--222, 2004.
+\bibitem{cover1967} T. Cover and P. Hart, ``Nearest neighbor pattern classification,'' \textit{IEEE Trans. Inf. Theory}, vol. 13, no. 1, pp. 21--27, 1967.
+\bibitem{taylor2018} S. J. Taylor and B. Letham, ``Forecasting at scale,'' \textit{The American Statistician}, vol. 72, no. 1, pp. 37--45, 2018.
+\end{thebibliography}
+
+\end{document}
