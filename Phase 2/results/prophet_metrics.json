@@ -1,0 +1,115 @@
+{
+  "model": "Prophet",
+  "regressors": [
+    "news_maritime_conflict_lag7",
+    "news_conflict_score_lag7"
+  ],
+  "best_params": {
+    "changepoint_prior_scale": 0.05,
+    "changepoint_range": 0.95,
+    "yearly_seasonality": true,
+    "weekly_seasonality": true
+  },
+  "cv_rmse": 1.3019300111243461,
+  "baseline_cv_rmse": 1.3619396060229092,
+  "cv_rmse_by_setting": {
+    "range=0.8, cps=0.05": 1.3531,
+    "range=0.8, cps=0.1": 1.3218,
+    "range=0.8, cps=0.5": 1.3071,
+    "range=0.95, cps=0.05": 1.3019,
+    "range=0.95, cps=0.1": 1.6679,
+    "range=0.95, cps=0.5": 3.2914
+  },
+  "train": {
+    "MAE": 0.49069298353848045,
+    "RMSE": 0.6848749879857902,
+    "R2": 0.7968335424108792
+  },
+  "test": {
+    "MAE": 0.729789086010761,
+    "RMSE": 1.0203380888537585,
+    "R2": -0.7914577398672291
+  },
+  "baseline_test": {
+    "MAE": 0.724249842609527,
+    "RMSE": 0.8368359222246923,
+    "R2": -0.2050331623171293
+  },
+  "regressor_coefs": {
+    "news_maritime_conflict_lag7": 0.3132,
+    "news_conflict_score_lag7": -0.0144
+  },
+  "component_std": {
+    "trend": 1.0911,
+    "yearly": 0.2719,
+    "weekly": 0.0324,
+    "news regressors": 0.3033
+  },
+  "top_changepoints": [
+    {
+      "date": "2023-06-20",
+      "slope_change_per_year": "1.99",
+      "nearest_event": "Galaxy Leader hijacking",
+      "event_date": "2023-11-19",
+      "days_apart": "152"
+    },
+    {
+      "date": "2023-09-05",
+      "slope_change_per_year": "2.84",
+      "nearest_event": "Galaxy Leader hijacking",
+      "event_date": "2023-11-19",
+      "days_apart": "75"
+    },
+    {
+      "date": "2023-11-20",
+      "slope_change_per_year": "0.8",
+      "nearest_event": "Galaxy Leader hijacking",
+      "event_date": "2023-11-19",
+      "days_apart": "1"
+    },
+    {
+      "date": "2024-04-21",
+      "slope_change_per_year": "-6.38",
+      "nearest_event": "US-UK strikes on Houthi targets",
+      "event_date": "2024-01-12",
+      "days_apart": "100"
+    },
+    {
+      "date": "2024-07-07",
+      "slope_change_per_year": "-3.7",
+      "nearest_event": "US-UK strikes on Houthi targets",
+      "event_date": "2024-01-12",
+      "days_apart": "177"
+    }
+  ],
+  "posthoc_test": {
+    "A6 (range=0.95, cps=0.05)": {
+      "MAE": 0.7298,
+      "RMSE": 1.0203,
+      "R2": -0.7915,
+      "mean prediction": 0.2185,
+      "trend at 2026-09-06": -6.441
+    },
+    "default range (0.8), cps=0.5": {
+      "MAE": 3.3384,
+      "RMSE": 3.5553,
+      "R2": -20.7503,
+      "mean prediction": 4.0711,
+      "trend at 2026-09-06": 4.1179
+    },
+    "flat trend": {
+      "MAE": 0.7887,
+      "RMSE": 0.9873,
+      "R2": -0.6774,
+      "mean prediction": 1.16,
+      "trend at 2026-09-06": 1.0964
+    },
+    "Baseline": {
+      "MAE": 0.7242,
+      "RMSE": 0.8368,
+      "R2": -0.205,
+      "mean prediction": 1.0818,
+      "trend at 2026-09-06": NaN
+    }
+  }
+}
