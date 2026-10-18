@@ -1,0 +1,279 @@
+{
+  "daily_contiguous": true,
+  "target_alignment": true,
+  "state_prefix_invariance_cutoff": "2023-11-15",
+  "state_prefix_invariance": true,
+  "purge_asserted_every_fit": true,
+  "rolling_fit_log": [
+    {
+      "block_start": "2023-01-01",
+      "block_end": "2023-01-30",
+      "train_end_origin": "2022-12-24",
+      "n_train": 993
+    },
+    {
+      "block_start": "2023-01-31",
+      "block_end": "2023-03-01",
+      "train_end_origin": "2023-01-23",
+      "n_train": 1023
+    },
+    {
+      "block_start": "2023-03-02",
+      "block_end": "2023-03-31",
+      "train_end_origin": "2023-02-22",
+      "n_train": 1053
+    },
+    {
+      "block_start": "2023-04-01",
+      "block_end": "2023-04-30",
+      "train_end_origin": "2023-03-24",
+      "n_train": 1083
+    },
+    {
+      "block_start": "2023-05-01",
+      "block_end": "2023-05-30",
+      "train_end_origin": "2023-04-23",
+      "n_train": 1113
+    },
+    {
+      "block_start": "2023-05-31",
+      "block_end": "2023-06-29",
+      "train_end_origin": "2023-05-23",
+      "n_train": 1143
+    },
+    {
+      "block_start": "2023-06-30",
+      "block_end": "2023-07-29",
+      "train_end_origin": "2023-06-22",
+      "n_train": 1173
+    },
+    {
+      "block_start": "2023-07-30",
+      "block_end": "2023-08-28",
+      "train_end_origin": "2023-07-22",
+      "n_train": 1203
+    },
+    {
+      "block_start": "2023-08-29",
+      "block_end": "2023-09-27",
+      "train_end_origin": "2023-08-21",
+      "n_train": 1233
+    },
+    {
+      "block_start": "2023-09-28",
+      "block_end": "2023-10-27",
+      "train_end_origin": "2023-09-20",
+      "n_train": 1263
+    },
+    {
+      "block_start": "2023-10-28",
+      "block_end": "2023-11-26",
+      "train_end_origin": "2023-10-20",
+      "n_train": 1293
+    },
+    {
+      "block_start": "2023-11-27",
+      "block_end": "2023-12-26",
+      "train_end_origin": "2023-11-19",
+      "n_train": 1323
+    },
+    {
+      "block_start": "2023-12-27",
+      "block_end": "2024-01-25",
+      "train_end_origin": "2023-12-19",
+      "n_train": 1353
+    },
+    {
+      "block_start": "2024-01-26",
+      "block_end": "2024-02-24",
+      "train_end_origin": "2024-01-18",
+      "n_train": 1383
+    },
+    {
+      "block_start": "2024-02-25",
+      "block_end": "2024-03-25",
+      "train_end_origin": "2024-02-17",
+      "n_train": 1413
+    },
+    {
+      "block_start": "2024-03-26",
+      "block_end": "2024-04-24",
+      "train_end_origin": "2024-03-18",
+      "n_train": 1443
+    },
+    {
+      "block_start": "2024-04-25",
+      "block_end": "2024-05-24",
+      "train_end_origin": "2024-04-17",
+      "n_train": 1473
+    },
+    {
+      "block_start": "2024-05-25",
+      "block_end": "2024-06-23",
+      "train_end_origin": "2024-05-17",
+      "n_train": 1503
+    },
+    {
+      "block_start": "2024-06-24",
+      "block_end": "2024-07-23",
+      "train_end_origin": "2024-06-16",
+      "n_train": 1533
+    },
+    {
+      "block_start": "2024-07-24",
+      "block_end": "2024-08-22",
+      "train_end_origin": "2024-07-16",
+      "n_train": 1563
+    },
+    {
+      "block_start": "2024-08-23",
+      "block_end": "2024-09-21",
+      "train_end_origin": "2024-08-15",
+      "n_train": 1593
+    },
+    {
+      "block_start": "2024-09-22",
+      "block_end": "2024-10-21",
+      "train_end_origin": "2024-09-14",
+      "n_train": 1623
+    },
+    {
+      "block_start": "2024-10-22",
+      "block_end": "2024-11-20",
+      "train_end_origin": "2024-10-14",
+      "n_train": 1653
+    },
+    {
+      "block_start": "2024-11-21",
+      "block_end": "2024-12-20",
+      "train_end_origin": "2024-11-13",
+      "n_train": 1683
+    },
+    {
+      "block_start": "2024-12-21",
+      "block_end": "2025-01-19",
+      "train_end_origin": "2024-12-13",
+      "n_train": 1713
+    },
+    {
+      "block_start": "2025-01-20",
+      "block_end": "2025-02-18",
+      "train_end_origin": "2025-01-12",
+      "n_train": 1743
+    },
+    {
+      "block_start": "2025-02-19",
+      "block_end": "2025-03-20",
+      "train_end_origin": "2025-02-11",
+      "n_train": 1773
+    },
+    {
+      "block_start": "2025-03-21",
+      "block_end": "2025-04-19",
+      "train_end_origin": "2025-03-13",
+      "n_train": 1803
+    },
+    {
+      "block_start": "2025-04-20",
+      "block_end": "2025-05-19",
+      "train_end_origin": "2025-04-12",
+      "n_train": 1833
+    },
+    {
+      "block_start": "2025-05-20",
+      "block_end": "2025-06-18",
+      "train_end_origin": "2025-05-12",
+      "n_train": 1863
+    },
+    {
+      "block_start": "2025-06-19",
+      "block_end": "2025-07-18",
+      "train_end_origin": "2025-06-11",
+      "n_train": 1893
+    },
+    {
+      "block_start": "2025-07-19",
+      "block_end": "2025-08-17",
+      "train_end_origin": "2025-07-11",
+      "n_train": 1923
+    },
+    {
+      "block_start": "2025-08-18",
+      "block_end": "2025-09-16",
+      "train_end_origin": "2025-08-10",
+      "n_train": 1953
+    },
+    {
+      "block_start": "2025-09-17",
+      "block_end": "2025-10-16",
+      "train_end_origin": "2025-09-09",
+      "n_train": 1983
+    },
+    {
+      "block_start": "2025-10-17",
+      "block_end": "2025-11-15",
+      "train_end_origin": "2025-10-09",
+      "n_train": 2013
+    },
+    {
+      "block_start": "2025-11-16",
+      "block_end": "2025-12-15",
+      "train_end_origin": "2025-11-08",
+      "n_train": 2043
+    },
+    {
+      "block_start": "2025-12-16",
+      "block_end": "2026-01-14",
+      "train_end_origin": "2025-12-08",
+      "n_train": 2073
+    },
+    {
+      "block_start": "2026-01-15",
+      "block_end": "2026-02-13",
+      "train_end_origin": "2026-01-07",
+      "n_train": 2103
+    },
+    {
+      "block_start": "2026-02-14",
+      "block_end": "2026-03-15",
+      "train_end_origin": "2026-02-06",
+      "n_train": 2133
+    },
+    {
+      "block_start": "2026-03-16",
+      "block_end": "2026-04-14",
+      "train_end_origin": "2026-03-08",
+      "n_train": 2163
+    },
+    {
+      "block_start": "2026-04-15",
+      "block_end": "2026-05-14",
+      "train_end_origin": "2026-04-07",
+      "n_train": 2193
+    },
+    {
+      "block_start": "2026-05-15",
+      "block_end": "2026-06-13",
+      "train_end_origin": "2026-05-07",
+      "n_train": 2223
+    },
+    {
+      "block_start": "2026-06-14",
+      "block_end": "2026-07-13",
+      "train_end_origin": "2026-06-06",
+      "n_train": 2253
+    },
+    {
+      "block_start": "2026-07-14",
+      "block_end": "2026-08-12",
+      "train_end_origin": "2026-07-06",
+      "n_train": 2283
+    },
+    {
+      "block_start": "2026-08-13",
+      "block_end": "2026-09-06",
+      "train_end_origin": "2026-08-05",
+      "n_train": 2313
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "target": "target_r1_t7",
+  "pairs": [
+    "2019->2020",
+    "2020->2021",
+    "2021->2022",
+    "2021->2023",
+    "2022->2023",
+    "2023->2024",
+    "2024->2025",
+    "2025->2026"
+  ],
+  "notes": [
+    "v1 features and saved hyperparameters reused; no per-pair tuning.",
+    "StandardScaler fitted on each training window only.",
+    "Train origins whose t+7 label lands after the train year are dropped.",
+    "R2 is computed against the validation year's own mean, so it measures skill at tracking within-year movement, not just the level.",
+    "2019 starts 2019-06-29 (R1 warm-up); 2026 ends 2026-09-06."
+  ],
+  "crisis_timeline": {
+    "pre_crisis_r1_mean": 0.4766100984248,
+    "pre_crisis_r1_std": 0.6147061747010574,
+    "first_ma7_above_2": "2023-12-27",
+    "first_ma7_above_3": "2024-01-01",
+    "last_ma7_above_3": "2024-10-05",
+    "daily_peak_date": "2024-03-01",
+    "daily_peak": 6.8873815701250685,
+    "ma28_peak_date": "2024-02-21",
+    "ma28_peak": 5.404384272875517,
+    "yearly": {
+      "2019": {
+        "mean": 0.4207773153193088,
+        "std": 0.4301458284080239,
+        "lag7_autocorr": 0.032984148224618544,
+        "bem_daily_transits": 54.204301075268816
+      },
+      "2020": {
+        "mean": 0.7420434706387359,
+        "std": 0.716907520515119,
+        "lag7_autocorr": 0.2784697642034003,
+        "bem_daily_transits": 54.47267759562842
+      },
+      "2021": {
+        "mean": 0.4457722273449518,
+        "std": 0.7890171034313698,
+        "lag7_autocorr": 0.014450795754940777,
+        "bem_daily_transits": 58.824657534246576
+      },
+      "2022": {
+        "mean": 0.2726115196722519,
+        "std": 0.34972011365051425,
+        "lag7_autocorr": 0.04431294801518025,
+        "bem_daily_transits": 67.10958904109589
+      },
+      "2023": {
+        "mean": 0.5381994439265824,
+        "std": 0.5844552631492217,
+        "lag7_autocorr": 0.2284549792646175,
+        "bem_daily_transits": 74.01369863013699
+      },
+      "2024": {
+        "mean": 3.731585330921594,
+        "std": 1.5158588161896114,
+        "lag7_autocorr": 0.7328294170392292,
+        "bem_daily_transits": 32.51639344262295
+      },
+      "2025": {
+        "mean": 0.7138775071066988,
+        "std": 0.7123215496754872,
+        "lag7_autocorr": 0.027491698100288234,
+        "bem_daily_transits": 33.47397260273973
+      },
+      "2026": {
+        "mean": 0.7596547173662438,
+        "std": 0.8230822898204005,
+        "lag7_autocorr": 0.14573285879997802,
+        "bem_daily_transits": 34.28112449799197
+      }
+    }
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1"
+  }
+}
