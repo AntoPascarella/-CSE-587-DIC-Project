@@ -1,0 +1,315 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Forecasting Maritime Supply Chain Disruptions via Geopolitical News Intelligence}
+
+\author{\IEEEauthorblockN{Raghav Jethaliya (50750689)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+rjethali@buffalo.edu}
+\and
+\IEEEauthorblockN{Antonio Pascarella (50756600)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+apascare@buffalo.edu}
+\and
+\IEEEauthorblockN{Anirudh Konduri (50752277)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{University at Buffalo}\\
+Buffalo, USA \\
+akonduri@buffalo.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Global supply chains depend on maritime chokepoints where geopolitical disruption can rapidly alter vessel traffic. We combine daily IMF PortWatch transit data with GDELT 2.0 news events to construct a physical disruption index, R1, and forecast it seven days ahead. Phase 1 produced a 2,627-day multimodal dataset and identified a maritime-conflict-news breakout 76 days before the 2023 Red Sea traffic collapse. Phase 2 evaluates six regression algorithms: Ridge, Random Forest, XGBoost, k-nearest neighbours, support vector regression, and Prophet. Five models use five-fold time-series cross-validation; XGBoost uses a pre-specified 2024 hold-out for early stopping. Although all five cross-validated models beat a training-mean baseline internally, none beats its RMSE of 0.837 on the 2025--2026 test period. Linear SVR is the strongest learned model with RMSE 0.906. The failure is explained by a regime shift: physical traffic remains near crisis-era levels while the rolling-baseline risk index returns toward normal. A seventh experiment uses a causal, monthly-refit Isolation Forest to detect sustained news anomalies and feed them to a rolling SVR. It identifies one 136-day alert 56 days before sustained R1 elevation, but does not improve regression RMSE. The evidence therefore supports news as a promising case-specific early-warning signal, not as a proven source of general seven-day forecast skill.
+\end{abstract}
+
+\begin{IEEEkeywords}
+supply chain risk, time-series forecasting, early warning, GDELT, PortWatch, regression, anomaly detection
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background and Significance}
+Modern global trade operates on tightly optimized, just-in-time supply chains that are highly vulnerable to localized geographical disruptions. Critical maritime chokepoints - such as the Bab el-Mandeb Strait and the Suez Canal - handle approximately 12-15\% of global trade. When these routes are compromised by geopolitical conflict, piracy, or accidents, the economic impact is immediate and severe. Logistics operators are forced to reroute vessels around the Cape of Good Hope, adding weeks to transit times, burning millions of dollars in excess fuel, and severely disrupting global manufacturing schedules. 
+
+Currently, the industry relies on satellite tracking systems (AIS) and platforms like IMF PortWatch to monitor these chokepoints. However, this approach is fundamentally reactive. By the time satellite data indicates a drop in transit volume or a queue of idling ships, the disruption has already materialized, and it is too late for operators to make efficient preemptive routing decisions. 
+
+\subsection{Project Objectives and Contributions}
+This project aims to shift maritime supply chain monitoring from reactive observation to proactive forecasting. The objective is to determine if high-frequency, real-time geopolitical news data can serve as a reliable leading indicator for physical shipping disruptions. 
+
+To achieve this, we developed a multimodal data fusion pipeline that integrates physical transit counts with machine-coded news-event data. Our primary contribution is testing whether spikes in localized conflict news precede physical shipping drops and whether that lead can be converted into out-of-sample predictive skill.
+
+The resulting system is best viewed as a research prototype for a monitoring dashboard. It can display model forecasts, route conditions, and sustained news alerts, but the weak out-of-sample regression results reported below mean that it should not yet be used for operational routing decisions.
+
+
+\section{Data Sources}
+To construct our multimodal dataset, we collected data from two primary sources. The raw dataset encompasses over 8,400 daily transit records and over 2.6 million individual geopolitical events.
+
+\subsection{Physical Transit Data (IMF PortWatch)}
+The target physical data was sourced from the International Monetary Fund's (IMF) PortWatch platform \cite{b1}. We extracted a daily time-series CSV containing 8,439 rows spanning from January 1, 2019, to September 13, 2026. This dataset provides the number of daily vessel transits and total cargo capacity across three critical maritime chokepoints: the Bab el-Mandeb Strait, the Suez Canal, and the Cape of Good Hope. This data serves as the ground truth for calculating our physical Composite Disruption Risk Index (R1).
+
+\subsection{Geopolitical Event Data (GDELT 2.0)}
+The predictive feature data was extracted from the Global Database of Events, Language, and Tone (GDELT) 2.0 Event Database \cite{b2} via Google BigQuery. We successfully extracted 2,634,319 machine-coded news events located in relevant regions (Yemen, Somalia, Eritrea, Djibouti, Israel, etc.) or involving relevant actors over the 2019-2026 timeframe. The extract encompasses 16 distinct columns, including event taxonomy (CAMEO codes), Goldstein scale scores, average tone, and the number of articles mentioning the event. 
+
+After initial preprocessing and temporal target-trimming of the multimodal merged data, our final dataset consists of 2,627 clean daily records, significantly exceeding the 2,000-row minimum requirement.
+
+
+\section{Data Cleaning and Processing}
+To prepare the raw datasets for predictive modeling, we constructed an automated preprocessing pipeline consisting of 10 distinct cleaning operations utilizing the \textit{pandas} \cite{b10} and \textit{scikit-learn} \cite{b11} libraries. These steps ensure logical integrity, standardizes formats, and successfully merges the disparate multimodal data into a single, clean daily time-series of 2,627 rows.
+
+\begin{itemize}
+    \item \textbf{C1: Chronological Sorting and Datetime Standardization:} The raw PortWatch data shipped unsorted. We parsed date strings into unified datetime objects and enforced strict chronological sorting across both datasets.
+    \item \textbf{C2: Scope Filtering:} We bounded both datasets to the exact 2019-01-01 to 2026-09-13 window and removed GDELT events that fell outside the geographic region rules. 
+    \item \textbf{C3: Deduplication:} We identified and removed duplicate records based on (date, portid) keys for PortWatch and the unique GLOBALEVENTID for GDELT.
+    \item \textbf{C4: Type Casting \& Memory Reduction:} By downcasting 64-bit numerical types to 32-bit and 16-bit where appropriate, we reduced the GDELT dataset memory footprint by 85.6\% (from $\sim$960 MB to $\sim$137 MB), significantly optimizing processing time.
+    \item \textbf{C5: Categorical Standardization:} We mapped outdated FIPS 10-4 country codes to modern ISO-3 formats (e.g., converting to standard codes like 'YEM' and 'SOM') and mapped complex CAMEO root codes into five standard event families (cooperate, assault, threaten, coerce, protest).
+    \item \textbf{C6: Logical Integrity Verification:} We checked the mathematical consistency of aggregate columns. We discovered discrepancies in PortWatch's capacity totals and rebuilt the total capacity features directly from their constituent vessel components to ensure strict accuracy.
+    \item \textbf{C7: Calendar Reindexing and Gap Imputation:} We enforced a continuous daily calendar index. We identified 23 days where the GDELT news feed experienced outages and safely imputed these gaps using the trailing 28-day median, while flagging them as `news\_outage=1` to preserve data integrity.
+    \item \textbf{C8: Redundant Feature Removal:} We dropped obsolete or fully derived columns (like year, month, and redundant capacity columns) to prevent multicollinearity and reduce noise.
+    \item \textbf{C9: Daily Aggregation and Capping:} We aggregated the $\sim$2.6 million GDELT events into daily summarizations (calculating daily mean tone, total conflict events, etc.). We applied a 99th-percentile cap on article mentions to prevent anomalous, massive media storms from skewing the statistical baseline.
+    \item \textbf{C10: Multimodal Merge and Pivot:} We pivoted the long-format PortWatch data (3 rows per day) into a wide format (1 row per day) and joined it directly with the aggregated GDELT daily dataset, yielding a final, clean 64-column dataset aligned day-by-day.
+\end{itemize}
+
+
+\section{Exploratory Data Analysis (EDA)}
+Following data cleaning, we conducted 10 exploratory data analysis operations \cite{b3} to validate our mathematical assumptions, uncover seasonal trends, and mathematically prove the relationship between news and shipping.
+
+\begin{itemize}
+    \item \textbf{E1: Descriptive Statistics:} We calculated summary statistics (mean, median, standard deviation, skew) across all chokepoints. We observed an average of $\sim$52 transits/day at Bab el-Mandeb, $\sim$53/day at the Suez Canal, and $\sim$62/day at the Cape of Good Hope, providing a clear baseline for normal operations.
+    \item \textbf{E2: Distribution Analysis and Tukey Fences:} We plotted histograms and box plots to observe the shift in transit volumes between the pre-crisis training period and the test period. We established 1.5x IQR Tukey fences \cite{b5}, clearly revealing statistical outliers during the 2024 Red Sea crisis.
+    \item \textbf{E3: Multi-Year Time-Series Overlay:} We plotted a dual-panel time series overlaying shipping transits and daily conflict events. The correlation is visible in these graphs as massive drops in Bab el-Mandeb transits align directly with spikes in maritime conflict events.
+    \begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{figures/E03_timeseries_overlay.png}}
+    \caption{Dual-panel time series overlaying physical shipping transits with daily GDELT conflict events.}
+    \label{fig:e3}
+    \end{figure}
+    \item \textbf{E4: Seasonal Decomposition (MSTL):} Using MSTL (Multiple Seasonal-Trend decomposition using Loess) \cite{b8} via the \textit{statsmodels} library \cite{b12}, we decomposed transit volumes into weekly and annual cycles. We found day-of-week spreads are relatively small ($\sim$2-4\%), but annual seasonality accounts for a massive 55\% spread at the Cape of Good Hope, which the model must account for.
+    \item \textbf{E5: Stationarity Testing (ADF):} We applied the Augmented Dickey-Fuller test \cite{b9, b12} to our features. Results proved that while absolute transit levels are non-stationary over the crisis window, the first-differences and pre-crisis baselines achieve stationarity (p $<$ 0.05), validating our use of trailing ratios.
+    \item \textbf{E6: Autocorrelation (ACF/PACF):} We plotted the ACF and PACF for our Composite Disruption Risk Index (R1) up to 30 lags. Significant autocorrelation at lag 1 and lag 7 confirms that historical shipping state is a strong baseline predictor for future shipping states.
+    \item \textbf{E7: Correlation Heatmaps:} We computed Pearson \cite{b7} and Spearman \cite{b6} correlations across all multimodal features. We identified high correlations (r $>$ 0.9) between certain GDELT event categories (e.g., material conflict and assault), confirming that selected features act as strong proxy indicators for one another.
+    \item \textbf{E8: Lagged Cross-Correlation:} We evaluated how many days a news spike precedes a shipping drop. During the Red Sea onset window, maritime conflict news ``broke out'' of its statistical baseline on October 6, 2023. Ship transits did not statistically plummet until December 21, 2023, an observed lead of 76 days in this event. Because the dataset contains only one prolonged Red Sea crisis, this is evidence of an early-warning relationship rather than proof that the lead generalizes.
+    \begin{figure}[htbp]
+    \centerline{\includegraphics[width=\linewidth]{figures/E08_lagged_cross_correlation.png}}
+    \caption{Lagged cross-correlation demonstrating that geopolitical news spikes precede physical shipping drops by up to 76 days.}
+    \label{fig:e8}
+    \end{figure}
+    \item \textbf{E9: Known-Event Validation:} We validated our physical risk index (R1) against historical ground truth. Our automated gate verified that R1 accurately spiked to 6.5 exactly during the Ever Given Suez blockage in 2021, and peaked at 6.89 during the Houthi attacks in 2024.
+    \item \textbf{E10: Weight Sensitivity Analysis:} We perturbed the mathematical weights of the R1 formula by +/- 0.1 and calculated the Jaccard overlap of the highest-risk days. The stability of the top-12 highest risk days remained constant, proving our index is robust and not overly sensitive to arbitrary weight tuning.
+\end{itemize}
+
+
+\section{Bonus Section: Novelty and Innovation}
+
+\subsection{Novelty of the Problem}
+Traditional supply chain data science overwhelmingly focuses on optimizing logistics within known, stable parameters - such as predicting weather delays or seasonal demand surges. However, catastrophic geopolitical disruptions (e.g., the Red Sea Crisis) render historical optimizations useless. Monitoring these events through satellite tracking (AIS) is the industry standard, yet it suffers from a fundamental flaw: it is inherently reactive. By the time satellites observe a bottleneck at a chokepoint, the disruption has already propagated throughout the global supply chain, costing millions of dollars in rerouting fees and lost time. Our problem domain is novel because it challenges this reactive paradigm, asking whether non-traditional intelligence can provide a statistically valid early-warning system.
+
+\subsection{Innovation in the Solution}
+To solve this, we introduced a multimodal data-fusion architecture. Rather than relying solely on physical data, our solution combines physical satellite metrics (IMF PortWatch) with high-frequency machine-coded event intelligence from the GDELT 2.0 database.
+
+As a separate exploratory check, we introduced a blind Large Language Model (LLM) news-scoring layer.
+\begin{enumerate}
+    \item We generated 100 plain-text summaries of GDELT news events for historically significant days, intentionally hiding the date and the physical ship counts.
+    \item We tasked an LLM (Claude Haiku) \cite{b13} via the OpenRouter API \cite{b4} to independently rate the risk of supply chain disruption on a scale from 0 to 10 using only the text digest.
+    \item We compared the LLM's blind assessment (R2) against our purely physical mathematical formula (R1).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/B01_r1_vs_r2.png}}
+\caption{Physical risk index R1 against the blind news-only LLM assessment R2. The weak association shows that this exploratory instrument did not corroborate R1.}
+\label{fig:b1}
+\end{figure}
+
+The reproducible final results were Pearson $r=-0.119$ ($p=0.239$) and Spearman $\rho=-0.048$ ($p=0.639$) across the 100 sampled days. Thus, this particular prompt and ordinal score did not reproduce the physical index. We retain the experiment as a useful negative result: uncalibrated LLM ratings should not be treated as a substitute target or validation source. Phase 2 instead tests structured news variables directly and evaluates a causal anomaly detector designed for sustained changes.
+
+\section{Phase 2 Experimental Design}
+
+\subsection{Prediction target and temporal split}
+The Phase 2 task is regression: features observed on day $t$ are used to predict the unscaled risk index $R1_{t+7}$. The fixed training period contains 2,013 daily rows from June 29, 2019 through December 31, 2024. The final test period contains 614 rows from January 1, 2025 through September 6, 2026. The split is chronological because random shuffling would allow later regimes to influence earlier predictions.
+
+The model implementations retain their submitted feature designs. Ridge and SVR use a trimmed set of 22 transit and news features. Random Forest and XGBoost use 104 numeric features, while kNN uses 101 and Prophet uses the calendar plus two lag-7 news regressors. RF and XGBoost retain four constant flags (\texttt{bem\_imputed}, \texttt{suez\_imputed}, \texttt{cape\_imputed}, and \texttt{no\_news}); all receive zero importance, so they change the reported count but not the fitted predictions. kNN removes the constant columns and includes current-day standardized R1. These are model-specific designs rather than a controlled feature-ablation experiment.
+
+\subsection{Evaluation protocol}
+Ridge, RF, kNN, SVR, and Prophet select hyperparameters with five-fold expanding-window \texttt{TimeSeriesSplit} on the training period. XGBoost follows the pre-specified plan of fitting on 2019--2023, selecting its tree count and hyperparameters on a single 2024 hold-out, and then refitting on all training rows. Its validation RMSE is therefore reported separately and is not directly comparable with the other models' mean CV RMSE. All final models are evaluated on the same 2025--2026 rows using mean absolute error (MAE), root mean squared error (RMSE), and $R^2$. The primary baseline predicts the relevant training mean; its final-test RMSE is 0.837.
+
+The Phase 1 scaler was fitted on the complete training split and reused by Phase 2. Consequently, the final test transformation does not use test statistics, although a stricter future replication should refit scaling inside each CV fold and purge seven origins at fold boundaries to match the forecast horizon. We therefore treat the held-out test results, rather than internal CV alone, as the decisive evidence.
+
+\section{Algorithm 1: Ridge Regression}
+
+\textit{Justification.} Ridge regression adds an $L_2$ coefficient penalty to least squares \cite{b14}. It is appropriate for the highly correlated transit and news variables and remains directly interpretable: coefficient sign and magnitude show which inputs raise or lower the seven-day forecast.
+
+\textit{Training and tuning.} We searched $\alpha\in\{0.01,0.1,1,10,100\}$ on the 22-feature trimmed set. Five-fold time-series CV selected $\alpha=10$, with RMSE 1.096 versus 1.362 for the fold-wise mean baseline. The stronger penalty reduced validation variance while leaving the underlying linear structure intact.
+
+\textit{Effectiveness and intelligence.} Ridge achieved training RMSE 0.690 and $R^2=0.794$, but test MAE 0.752, RMSE 0.917, and $R^2=-0.445$. Thus, it was slightly worse than the test baseline. Fig.~\ref{fig:p2ridge} shows that lag-7 maritime-conflict news has the largest news coefficient ($+0.19$ R1 points per one training-standard-deviation increase), whereas lags 0, 1, and 3 are close to zero. Negative Bab el-Mandeb and Suez baseline-ratio coefficients and positive Cape traffic terms are consistent with vessels being diverted around the Cape. These coefficients describe an association conditional on the remaining features; they do not by themselves prove added forecast skill from news.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/ridge_coefs.png}}
+\caption{Ridge coefficients for the 22-feature model selected at $\alpha=10$.}
+\label{fig:p2ridge}
+\end{figure}
+
+\section{Algorithm 2: Random Forest Regressor}
+
+\textit{Justification.} Random Forest averages bootstrap-trained decision trees, reducing the instability of an individual tree while allowing nonlinear interactions without a linearity assumption \cite{b15}. It is suitable for testing whether crisis states can be isolated through thresholds in traffic ratios, capacities, and news counts.
+
+\textit{Training and tuning.} A five-fold time-series grid search evaluated 24 combinations of 100 or 300 trees, maximum depth 5, 10, or unrestricted, minimum leaf size 10 or 30, and \texttt{max\_features} equal to square-root or 0.3. The selected model used 300 trees, unrestricted depth, leaf size 30, and 0.3 of the features per split. Its CV RMSE was 1.032 and its out-of-bag $R^2$ was 0.812.
+
+\textit{Effectiveness and intelligence.} Training RMSE was 0.600 ($R^2=0.844$), but test MAE rose to 1.155, RMSE to 1.271, and $R^2$ to $-1.780$. The forest over-predicted the calm post-crisis period. As Fig.~\ref{fig:p2rf} shows, current transit conditions dominate: \texttt{transit\_drop}, Bab el-Mandeb container capacity, \texttt{bem\_ratio365}, and \texttt{drop\_bem} are the four leading variables. The most important specified news feature, \texttt{news\_maritime\_conflict\_lag7}, ranks 19th with importance 0.0029. The constant flags receive exactly zero importance.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/rf_feature_importance.png}}
+\caption{Random Forest mean-decrease-in-impurity importance for the top 15 features.}
+\label{fig:p2rf}
+\end{figure}
+
+\section{Algorithm 3: XGBoost Regressor}
+
+\textit{Justification.} XGBoost builds trees sequentially to correct earlier residuals and supports shrinkage, row subsampling, and $L_1/L_2$ leaf penalties \cite{b16}. We selected it in advance as the candidate final model because it can represent nonlinear regime interactions while regularization limits complexity. SHAP values provide local and global feature attributions \cite{b17}.
+
+\textit{Training and tuning.} We evaluated 27 combinations of 100, 300, or 500 maximum trees; depth 3, 5, or 7; and learning rate 0.01, 0.05, or 0.1. All used subsample 0.8, $\alpha=0.1$, $\lambda=1$, and early stopping after 30 non-improving rounds on the 2024 hold-out. The selected configuration used depth 3, learning rate 0.1, and stopped at 74 trees. Its 2024 validation RMSE was 1.713 versus 3.538 for a mean fitted only on pre-2024 data. This number cannot be ranked against the five-fold CV scores because 2024 contains the crisis and is a substantially harder validation regime.
+
+\textit{Effectiveness and intelligence.} XGBoost obtained training RMSE 0.479 and $R^2=0.901$, but test MAE 0.948, RMSE 1.062, and $R^2=-0.941$. It outperformed RF and kNN but not Ridge, SVR, or the mean baseline. The SHAP summary in Fig.~\ref{fig:p2xgb} again assigns the largest effects to traffic variables. \texttt{news\_yemen\_abroad\_conflict} is the strongest news variable (15th overall), while lag-7 maritime conflict ranks 57th. The pre-designated final model was therefore not the empirical test winner, and we retained its result without test-driven retuning.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.78\textwidth]{figures/xgboost_shap_beeswarm.png}}
+\caption{XGBoost SHAP summary over the final test period; position gives signed contribution and colour gives feature value.}
+\label{fig:p2xgb}
+\end{figure*}
+
+\section{Algorithm 4: k-Nearest Neighbours}
+
+\textit{Justification.} kNN regression averages the targets of historically similar observations and makes no global functional-form assumption \cite{b18}. For this project it also gives an intuitive diagnostic: the dates of the nearest days reveal which historical regime the model believes resembles the test period.
+
+\textit{Training and tuning.} Using the 101-feature set, we searched $k\in\{5,10,20,50\}$ with Euclidean and Manhattan distance. The Phase 1 scaling prevents large-unit capacity variables from overwhelming distances purely through units. Five-fold time-series CV selected Euclidean distance and $k=10$, with RMSE 1.147. The choice of distance changed RMSE by less than 0.01 at each tested $k$.
+
+\textit{Effectiveness and intelligence.} kNN produced training RMSE 0.618 and $R^2=0.835$, although that training score is optimistic because each training row can be its own neighbour. It was the weakest test model: MAE 1.288, RMSE 1.423, and $R^2=-2.483$. Fig.~\ref{fig:p2knn} explains the error. Ninety-five percent of neighbours for calm January--May 2025 days come from crisis-year 2024, even though 2024 is only 18\% of training. Raw Red Sea traffic remained close to its 2024 low after the rolling R1 baseline adapted, so proximity in raw levels no longer implied proximity in risk. A clearly labelled post-hoc relative-feature variant reduced test RMSE to 0.910, but its worse CV RMSE of 1.243 means it was not eligible to replace the pre-selected model.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/knn_neighbour_years.png}}
+\caption{Training years supplying kNN neighbours for calm and declining test periods.}
+\label{fig:p2knn}
+\end{figure}
+
+\section{Algorithm 5: Support Vector Regression}
+
+\textit{Justification.} SVR fits an $\varepsilon$-insensitive regression function and penalizes deviations outside that tube \cite{b19}. It is less driven by small errors than squared-loss regression, while the RBF option can detect nonlinear structure. Applying it to the same 22 features as Ridge provides a controlled comparison of model form.
+
+\textit{Training and tuning.} We searched linear and RBF kernels, $C\in\{0.1,1,10\}$, and $\varepsilon\in\{0.05,0.1,0.5\}$, for 18 combinations. Five-fold time-series CV selected the linear kernel with $C=1$ and $\varepsilon=0.1$. Its CV RMSE of 1.024 was the best comparable internal score; the best RBF result was 1.070. The model used 1,678 support vectors, 83\% of the training rows, showing that the daily series is noisy rather than sparse.
+
+\textit{Effectiveness and intelligence.} SVR achieved training RMSE 0.701 ($R^2=0.787$) and test MAE 0.737, RMSE 0.906, and $R^2=-0.412$. It was the strongest learned model on the final test window, although still worse than the mean baseline. Its test predictions correlate 0.99 with Ridge predictions, so two different losses recover almost the same linear relationship. Fig.~\ref{fig:p2svr} shows that both models respond in the correct direction during the smaller 2026 Bab el-Mandeb decline but remain biased above much of the calm period.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.82\textwidth]{figures/svr_test_pred.png}}
+\caption{Actual test R1 against SVR and Ridge predictions; the shaded interval is the 2026 Bab el-Mandeb decline.}
+\label{fig:p2svr}
+\end{figure*}
+
+\section{Algorithm 6: Prophet}
+
+\textit{Justification.} Prophet represents a time series as piecewise trend, Fourier seasonality, and optional external regressors \cite{b20}. This structure matches the annual and weekly patterns observed in Phase 1 and provides interpretable changepoints around the crisis. It uses only calendar structure and two lag-7 conflict-news regressors, giving it a different information set from the tabular models.
+
+\textit{Training and tuning.} Five-fold time-series CV tested changepoint prior scales 0.05, 0.1, and 0.5 with changepoint ranges 0.8 and 0.95. The latter was added because the default range excludes the final 20\% of training, which contains most of the crisis. The selected model used range 0.95 and prior scale 0.05, with CV RMSE 1.302. Weekly and yearly seasonality were enabled, forecasts were bounded below at zero, and the model was refitted on all training rows.
+
+\textit{Effectiveness and intelligence.} Prophet reached training RMSE 0.685 ($R^2=0.797$), but test MAE 0.730, RMSE 1.020, and $R^2=-0.791$. As Fig.~\ref{fig:p2prophet} shows, its final negative trend continues downward and 478 of 614 test forecasts are clipped to zero, so it misses the 2026 decline. Its strongest changepoint occurs around the crisis, and the lag-7 maritime-conflict coefficient is positive (+0.31), but a single crisis is partly absorbed as annual seasonality and trend. This makes the decomposition descriptively useful but the long extrapolation unreliable.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.84\textwidth]{figures/prophet_forecast.png}}
+\caption{Prophet fit and forecast with an 80\% interval; the dotted line marks the start of the test period.}
+\label{fig:p2prophet}
+\end{figure*}
+
+\section{Experiment 7: Sustained News State with Rolling SVR}
+
+The six core models ask whether daily features forecast R1 seven days ahead. Phase 1 suggested a different possibility: news may be most useful as a sustained warning several weeks before a regime change. We therefore conducted a supplementary two-stage experiment rather than forcing the Isolation Forest and SVR to share a seven-day horizon.
+
+\textit{Design.} A 200-tree Isolation Forest \cite{b21} was refitted at the start of each month using only earlier observations of maritime conflict, Yemen-abroad conflict, the conflict score, and news tone. An anomaly exceeded the historical 95th percentile, and a persistent alert required at least three anomaly days in the previous seven. The SVR received causal summaries of sustained news pressure from $t-90$ through $t-30$. It was refitted every 30 days, and training origins were purged so that every seven-day target was known before the forecast block. A bounded post-hoc version mapped anomaly pressure to $[0,1]$ to prevent extreme extrapolation.
+
+\textit{Effectiveness and intelligence.} The detector produced one exceptional 136-day alert beginning November 1, 2023. R1's seven-day mean first exceeded 2 on December 27, a 56-day warning. Five false alarms lasted no more than 14 days, so duration distinguished this event in the observed data; however, a 30-day duration rule would be fitted to this single crisis and cannot yet be claimed as general. Fig.~\ref{fig:p2newsstate} shows the warning relative to the physical response.
+
+The alert did not translate into better numerical forecasts. Across 2023--2026, rolling SVR RMSE was 1.051, rolling SVR with the bounded news state was 1.071, and a trailing seven-day R1 baseline achieved 0.755. Adding the bounded news state to an SVR that also used R1 history changed total RMSE from 0.962 to 0.968. A 50-shift placebo test and a circular block bootstrap likewise found no stable gain. News therefore worked as a one-event early-warning indicator, but the dataset contains no earlier comparable crisis from which a supervised regressor could learn how much R1 should increase after such an alert.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.86\textwidth]{figures/news_state_alert_timeline.png}}
+\caption{Causal sustained-news alerts against the seven-day R1 mean. The long November 2023 alert precedes sustained physical risk, while shorter episodes are false or late alerts.}
+\label{fig:p2newsstate}
+\end{figure*}
+
+\section{Model Comparison and Discussion}
+
+Table~\ref{tab:p2compare} reports the saved results from the six core notebooks. Final-test metrics are directly comparable because every model predicts the same 614 dates. The internal selection RMSE is included to document tuning, but XGBoost's 2024 hold-out result must not be ranked against the other models' five-fold means.
+
+\begin{table*}[htbp]
+\caption{Phase 2 model selection and final-test results. XGB selection RMSE uses a single 2024 hold-out; all others use five-fold time-series CV. Bold is best overall and underline is best among learned models.}
+\label{tab:p2compare}
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Selection protocol & Selection RMSE & Test MAE & Test RMSE & Test $R^2$ \\
+\midrule
+Baseline (training mean) & 5-fold reference & 1.362 & 0.724 & \textbf{0.837} & \textbf{$-0.205$} \\
+Ridge ($\alpha=10$) & 5-fold CV & 1.096 & 0.752 & 0.917 & $-0.445$ \\
+Random Forest & 5-fold CV & 1.032 & 1.155 & 1.271 & $-1.780$ \\
+XGBoost & 2024 hold-out & 1.713 & 0.948 & 1.062 & $-0.941$ \\
+kNN ($k=10$) & 5-fold CV & 1.147 & 1.288 & 1.423 & $-2.483$ \\
+SVR (linear) & 5-fold CV & \underline{1.024} & 0.737 & \underline{0.906} & \underline{$-0.412$} \\
+Prophet & 5-fold CV & 1.302 & \underline{0.730} & 1.020 & $-0.791$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The baseline is the most accurate method on the final window, while SVR is the best learned model. This is not simply conventional overfitting. Training contains the only prolonged crisis, during which R1 remains elevated for months and $R1_t$ correlates 0.84 with $R1_{t+7}$. In the 2025--2026 test period the correlation falls to 0.10. Bab el-Mandeb traffic also remains near the 2024 crisis level while R1 declines because its trailing 365-day reference adapts. Models using absolute levels consequently infer that the crisis state continues.
+
+For the main research question, the evidence is deliberately separated into two claims. First, Ridge and Prophet assign positive coefficients to lag-7 maritime-conflict news, while RF and XGBoost assign most importance to physical transit variables. These are conditional associations, not proof of predictive gain. Second, the causal Isolation Forest finds a sustained alert 56 days before elevated R1, but adding that alert state does not reduce SVR error. Our supported conclusion is therefore that structured news can provide a useful warning flag for the observed Red Sea crisis, while the available single-crisis dataset is insufficient to establish reliable numerical forecast improvement or future-crisis generalization.
+
+The rerouting question receives more consistent support. Ridge signs and the RF/XGBoost importance rankings link lower Bab el-Mandeb/Suez conditions and higher Cape activity with increased risk. This is physically plausible and agrees with the observed diversion, although it is easier to identify contemporaneously than to forecast seven days ahead.
+
+\section{Conclusion}
+
+We built and evaluated a reproducible pipeline that combines PortWatch transit data with GDELT news, but none of the six submitted regressors beat either the training-mean baseline (RMSE 0.837) or causal rolling-history baselines on the 2025--2026 test period. A trailing 28-day mean of R1 gave the lowest test RMSE, 0.745, with only $R^2=0.045$, so it tracks the level of risk without showing real predictive skill. Linear SVR was the best learned model (RMSE 0.906). kNN was hurt most by the change in what raw traffic levels mean: Bab el-Mandeb traffic stayed near its 2024 low while R1 returned to normal, so about 95\% of the neighbours for early-2025 days came from the crisis year. Prophet extrapolated its downward trend, and XGBoost, the pre-specified final model, was not the test winner and was kept without retuning.
+
+The weak results reflect a regime shift between training and test, a single prolonged crisis in the data, and low day-to-day predictability once the crisis ended: the correlation between R1 today and R1 seven days ahead falls from 0.84 in training to 0.10 in the test period. Sustained news anomalies gave an early warning for the observed Red Sea crisis but did not measurably improve seven-day regression accuracy. With one event, this is a case study and not a validated alarm rule. The system is therefore best used for monitoring, pairing a rolling estimate of the current R1 level with a separate news-state warning, to support human decisions and not automated routing.
+
+\begin{thebibliography}{00}
+\bibitem{b1} International Monetary Fund (IMF), ``PortWatch,'' [Online]. Available: https://portwatch.imf.org/datasets/fa9a5800b0ee4855af8b2944ab1e07af/about
+\bibitem{b2} Global Database of Events, Language, and Tone (GDELT), ``GDELT 2.0 Event Database,'' [Online]. Available: https://console.cloud.google.com/bigquery?project=project-f9646b1c-01a0-4ae3-b37\&\text{ws}=!1m6!1m5!4m3!1sgdelt-bq!2sgdeltv2!3sevents!23sRESOURCE\_LIST
+\bibitem{b3} National Institute of Standards and Technology (NIST), ``Exploratory Data Analysis,'' Engineering Statistics Handbook. [Online]. Available: https://www.itl.nist.gov/div898/handbook/eda/section1/eda11.htm
+\bibitem{b4} OpenRouter, ``OpenRouter API,'' [Online]. Available: https://openrouter.ai/
+\bibitem{b5} Wikipedia, ``Box plot (Tukey fences),'' [Online]. Available: https://en.wikipedia.org/wiki/Box\_plot
+\bibitem{b6} Wikipedia, ``Spearman's rank correlation coefficient,'' [Online]. Available: https://en.wikipedia.org/wiki/Spearman\%27s\_rank\_correlation\_coefficient
+\bibitem{b7} Wikipedia, ``Pearson correlation coefficient,'' [Online]. Available: https://en.wikipedia.org/wiki/Pearson\_correlation\_coefficient
+\bibitem{b8} Statsmodels Documentation, ``MSTL (Multiple Seasonal-Trend decomposition),'' [Online]. Available: https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.MSTL.html
+\bibitem{b9} Wikipedia, ``Augmented Dickey-Fuller test,'' [Online]. Available: https://en.wikipedia.org/wiki/Augmented\_Dickey\%E2\%80\%93Fuller\_test
+\bibitem{b10} Pandas Development Team, ``pandas: powerful Python data analysis toolkit,'' [Online]. Available: https://pandas.pydata.org/
+\bibitem{b11} Scikit-learn Developers, ``scikit-learn: machine learning in Python,'' [Online]. Available: https://scikit-learn.org/
+\bibitem{b12} Statsmodels Developers, ``statsmodels: Econometric and statistical modeling with python,'' [Online]. Available: https://www.statsmodels.org/
+\bibitem{b13} Anthropic, ``Claude 3 Haiku,'' [Online]. Available: https://www.anthropic.com/claude
+\bibitem{b14} A. E. Hoerl and R. W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' \textit{Technometrics}, vol. 12, no. 1, pp. 55--67, 1970.
+\bibitem{b15} L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{b16} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+\bibitem{b17} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+\bibitem{b18} T. M. Cover and P. E. Hart, ``Nearest neighbor pattern classification,'' \textit{IEEE Trans. Information Theory}, vol. 13, no. 1, pp. 21--27, 1967.
+\bibitem{b19} H. Drucker, C. J. C. Burges, L. Kaufman, A. Smola, and V. Vapnik, ``Support vector regression machines,'' in \textit{Advances in Neural Information Processing Systems 9}, 1997, pp. 155--161.
+\bibitem{b20} S. J. Taylor and B. Letham, ``Forecasting at scale,'' \textit{The American Statistician}, vol. 72, no. 1, pp. 37--45, 2018.
+\bibitem{b21} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \textit{Proc. 8th IEEE Int. Conf. Data Mining}, 2008, pp. 413--422.
+\end{thebibliography}
+
+\end{document}
