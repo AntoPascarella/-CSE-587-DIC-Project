@@ -1,38 +1,12 @@
-"""News-state extension: a delayed Isolation Forest news state for the v1 SVR.
+"""News-state extension for the v1 SVR (R1 at t+7).
 
 Run from the repository root:
     .venv/bin/python 'Phase 2/src/news_state_svr.py'
 
-Question: the v1 models fail on R1 at t+7. Phase 1 (E8) found maritime-conflict
-news breaking out ~76 days before the Bab el-Mandeb drop. Does a sustained
-news-anomaly state, aligned 30-90 days back, help the v1 SVR recognize the
-2024 crisis regime, and does it act as an early warning?
-
-Design (fixed before running; nothing here is tuned on results):
-  - Isolation Forest on 4 daily news series, refit at the start of every month
-    on news rows strictly before that month. Alert = score above the training
-    95th percentile. Persistent alert = >= 3 alert days in the last 7.
-  - State features use persistent alerts from t-90..t-30, recent alert share,
-    and a recovery signal (old pressure x quiet recent news).
-  - SVR: v1 features and saved hyperparameters (linear, C=1, eps=0.1).
-    StandardScaler fitted on each training window only.
-  - Frozen: one fit on labels known by 2022-12-31. Rolling: refit every 30
-    days from 2023-01-01 on labels known before the block starts (7-day purge).
-  - Controls: rolling SVR + R1 history (with and without the news state), and
-    a placebo that circularly shifts the news state by a random offset.
-
-Post-hoc variant (added after the pre-specified run, for a stated mechanical
-reason, not chosen on scores): the pre-specified state is standardized on
-training windows where it is almost always 0, so crisis values land tens of
-standard deviations out and the linear SVR extrapolates to R1 forecasts of
-10-25. The "_b" variant puts the same state in fixed [0, 1] units
-(pressure x -> x / (1 + x); shares unchanged) and passes it to the SVR
-unscaled. Both variants are reported.
-
-Evaluation origins 2023-01-01 .. 2026-09-06. This is a separate walk-forward
-protocol, not the v1 static 2025-26 test split; its numbers are not comparable
-with the v1 test table. The 30-90 day window comes from E8, which looked at
-this same crisis, so the crisis-period results are not an independent test.
+A monthly-refit Isolation Forest on four news series flags persistent anomalies.
+Alerts from t-90..t-30 become SVR features, evaluated walk-forward from 2023
+(frozen and 30-day rolling refits, 7-day purge) against a circular-shift placebo.
+The "_b" variant (bounded, unscaled state) was added post hoc.
 """
 from importlib.metadata import version
 import json
@@ -56,26 +30,23 @@ OUT = P2 / "results" / "news_state_svr"
 TARGET = "target_r1_t7"
 HORIZON = 7
 V1_SVR = json.loads((P2 / "results" / "svr_metrics.json").read_text())
-SVR_PARAMS = V1_SVR["best_params"]   # linear, C=1, eps=0.1 from 03_svr.ipynb
+SVR_PARAMS = V1_SVR["best_params"]
 
-# Isolation Forest news state
 NEWS_COLS = ["news_maritime_conflict", "news_yemen_abroad_conflict",
              "news_conflict_score", "news_tone_mean"]
-IF_START = pd.Timestamp("2020-01-01")   # first fit sees 2019-06-29 .. 2019-12-31
+IF_START = pd.Timestamp("2020-01-01")
 CONTAMINATION = 0.05
 PERSIST_K, PERSIST_W = 3, 7
-LAG_NEAR, LAG_FAR = 30, 90              # state window t-90 .. t-30
+LAG_NEAR, LAG_FAR = 30, 90
 RECENT = 14
 STATE_COLS = ["if_pressure_mean_30_90", "if_pressure_max_30_90",
               "if_alert_share_30_90", "if_alert_share_recent14", "if_recovery_signal"]
 BOUNDED_COLS = [f"{c}_b" for c in STATE_COLS]
 
-# Walk-forward
 EVAL_START = pd.Timestamp("2023-01-01")
 REFIT_EVERY = 30
 R1_HIST = ["r1", "r1_ma7", "r1_ma28"]
 
-# Placebo and bootstrap
 N_PLACEBO = 50
 MIN_SHIFT = 365
 N_BOOT = 2000
@@ -89,12 +60,10 @@ PERIODS = {
     "post_crisis": ("2025-03-01", "2026-09-06"),
     "all": ("2023-01-01", "2026-09-06"),
 }
-# Early-warning window: origins whose t+7 targets span the R1 jump (2023-12-16).
 ONSET_WINDOW = ("2023-12-01", "2024-01-31")
 RECOGNITION_FROM = pd.Timestamp("2023-10-01")
 RECOGNITION_LEVELS = (2.0, 3.0)
 
-# Light-mode chart tokens (reference palette), as in year_pair_check.py.
 INK, INK_2, MUTED, RULE = "#0b0b0b", "#52514e", "#898781", "#c3c2b7"
 BLUE, ORANGE, AQUA, NEUTRAL = "#2a78d6", "#eb6834", "#1baf7a", "#f0efec"
 
@@ -124,11 +93,8 @@ def metrics(y, pred):
     }
 
 
-# ---------------------------------------------------------------- news state
-
 def if_scores(news, start=IF_START):
-    """Monthly expanding-window Isolation Forest. Each month is scored by a model
-    fitted only on news rows before that month."""
+    """Score each month with an Isolation Forest fitted on earlier news only."""
     alert = pd.Series(np.nan, index=news.index)
     excess = pd.Series(np.nan, index=news.index)
     for m in pd.date_range(start, news.index.max(), freq="MS"):
@@ -138,7 +104,7 @@ def if_scores(news, start=IF_START):
             continue
         f = IsolationForest(n_estimators=200, contamination=CONTAMINATION,
                             random_state=SEED).fit(train)
-        s_train = -f.score_samples(train)       # higher = more anomalous
+        s_train = -f.score_samples(train)
         q = np.quantile(s_train, 1 - CONTAMINATION)
         s = -f.score_samples(rows)
         alert.loc[rows.index] = (s > q).astype(float)
@@ -149,8 +115,8 @@ def if_scores(news, start=IF_START):
 def news_state(alert, excess):
     persist = (alert.rolling(PERSIST_W).sum() >= PERSIST_K).astype(float)
     persist[alert.rolling(PERSIST_W).count() < PERSIST_W] = np.nan
-    gated = excess * persist                     # anomaly must persist to count
-    span = LAG_FAR - LAG_NEAR + 1                # shift(30).rolling(61) = t-90..t-30
+    gated = excess * persist
+    span = LAG_FAR - LAG_NEAR + 1
     past = gated.shift(LAG_NEAR).rolling(span)
     state = pd.DataFrame({
         "if_pressure_mean_30_90": past.mean(),
@@ -164,8 +130,7 @@ def news_state(alert, excess):
 
 
 def bounded(state):
-    """Same state in fixed [0, 1] units, so a linear model cannot extrapolate far
-    beyond what it has seen. Pressure x -> x / (1 + x); shares are already in [0, 1]."""
+    """State in [0, 1]: pressure x -> x / (1 + x), shares unchanged."""
     b = pd.DataFrame(index=state.index)
     for c in ("if_pressure_mean_30_90", "if_pressure_max_30_90"):
         b[c] = state[c] / (1 + state[c])
@@ -176,7 +141,7 @@ def bounded(state):
 
 
 def alert_episodes(persist, r1_ma7, level=2.0, merge_gap=14):
-    """Group persistent-alert days into episodes and check what R1 did after."""
+    """Merge alert days into episodes and label each by R1 30-90 days later."""
     on = persist[persist == 1].index
     eps = []
     for d in on:
@@ -209,10 +174,8 @@ def alert_episodes(persist, r1_ma7, level=2.0, merge_gap=14):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------- forecasting
-
 def fit_predict(df, cols, train_end_origin, pred_index):
-    """Standardize on the training window; bounded state columns pass through."""
+    """Scale on the training window only; bounded columns stay unscaled."""
     scaled = [c for c in cols if c not in BOUNDED_COLS]
     raw = [c for c in cols if c in BOUNDED_COLS]
     train = df.loc[:train_end_origin]
@@ -226,9 +189,7 @@ def fit_predict(df, cols, train_end_origin, pred_index):
 
 
 def walk_forward(df, cols, mode, eval_index):
-    """Frozen: one fit before EVAL_START. Rolling: refit every REFIT_EVERY days.
-    Training origins end HORIZON+1 days before each block, so every training
-    label is observed before the first forecast in the block."""
+    """Frozen: one fit. Rolling: refit every REFIT_EVERY days, purged by HORIZON."""
     pred = pd.Series(np.nan, index=eval_index)
     starts = [eval_index[0]] if mode == "frozen" else eval_index[::REFIT_EVERY]
     fits = []
@@ -255,8 +216,7 @@ def period_table(y, preds):
 
 
 def recognition(y, preds):
-    """First origin from Oct 2023 at which the 7-day mean forecast of R1(t+7)
-    reaches a level, versus the same rolling mean of the actual targets."""
+    """First date the 7-day mean forecast reaches each level, vs the actual."""
     out = {}
     for level in RECOGNITION_LEVELS:
         actual = y.rolling(7).mean()[RECOGNITION_FROM:]
@@ -273,7 +233,7 @@ def recognition(y, preds):
 
 
 def block_bootstrap(y, a, b, rng):
-    """Paired circular block bootstrap of the RMSE improvement of a over b."""
+    """Paired block bootstrap of the RMSE gain of a over b."""
     ea, eb = (y - a).to_numpy() ** 2, (y - b).to_numpy() ** 2
     n = len(ea)
     nb = int(np.ceil(n / BLOCK))
@@ -287,14 +247,12 @@ def block_bootstrap(y, a, b, rng):
 
 
 def placebo_run(df, base, cols, shift, eval_index):
-    """Same state values, wrong timing: circularly shift the state columns."""
+    """Circularly shift the state columns: same values, wrong timing."""
     d = df.copy()
     d[cols] = np.roll(df[cols].to_numpy(), shift, axis=0)
     pred, _ = walk_forward(d, base + cols, "rolling", eval_index)
     return pred
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     df = pd.read_parquet(RAW)
@@ -315,8 +273,7 @@ def main():
     df = df.join(state).join(bounded(state))
     r1_ma7_full = df.r1_ma7.copy()
 
-    # Causality check: rebuilding the state from news truncated at a cutoff
-    # must reproduce the full-data state up to that cutoff.
+    # Causality check: state from truncated news must match the full-data state.
     cut = pd.Timestamp("2023-11-15")
     a2, e2 = if_scores(df.loc[:cut, NEWS_COLS])
     s2, _ = news_state(a2, e2)
@@ -352,7 +309,6 @@ def main():
 
     table = period_table(y, preds)
 
-    # Placebo: same state, wrong timing.
     rng = np.random.default_rng(SEED)
     shifts = rng.integers(MIN_SHIFT, len(df) - MIN_SHIFT, N_PLACEBO)
     print(f"placebo: {N_PLACEBO} circular shifts x 2 variants ...", flush=True)
@@ -384,7 +340,6 @@ def main():
             }
     placebo = pd.DataFrame(pl_rows)
 
-    # Bootstrap: proposed vs its no-news twin, and vs the trailing baseline.
     boot = {}
     comparisons = [("rolling_svr_news", "rolling_svr"),
                    ("rolling_svr_news_b", "rolling_svr"),
@@ -401,7 +356,6 @@ def main():
     onset = {k: metrics(y[m], v[m]) for k, v in preds.items()}
     recog = recognition(y, {k: v for k, v in preds.items()})
 
-    # Save
     OUT.mkdir(parents=True, exist_ok=True)
     table.to_csv(OUT / "period_metrics.csv", index=False)
     pd.DataFrame(preds).assign(y_true=y).to_csv(OUT / "predictions.csv", index_label="date")
@@ -468,8 +422,6 @@ def main():
             print(f"  {p:12s} {k:48s} {v['rmse_gain']:+.3f} "
                   f"[{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]")
 
-
-# ---------------------------------------------------------------- figures
 
 def style(ax):
     for side in ("top", "right"):
