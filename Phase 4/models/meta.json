@@ -1,0 +1,64 @@
+{
+  "r1_bounds": {
+    "transit_drop": [
+      0.0,
+      0.641323051526024
+    ],
+    "cape_uplift": [
+      0.0,
+      3.347154830172034
+    ]
+  },
+  "baseline_mean": 1.0817712638549573,
+  "ridge_alpha": 10.0,
+  "svr_params": {
+    "kernel": "linear",
+    "C": 1.0,
+    "epsilon": 0.1
+  },
+  "features": [
+    "bem_n_total",
+    "suez_n_total",
+    "cape_n_total",
+    "bem_ma7",
+    "suez_ma7",
+    "cape_ma7",
+    "bem_ratio365",
+    "suez_ratio365",
+    "cape_ratio365",
+    "drop_bem",
+    "drop_suez",
+    "transit_drop",
+    "cape_uplift",
+    "news_maritime_conflict",
+    "news_maritime_conflict_lag1",
+    "news_maritime_conflict_lag3",
+    "news_maritime_conflict_lag7",
+    "news_conflict_score_lag7",
+    "news_yemen_abroad_conflict_lag1",
+    "news_yemen_abroad_conflict_lag7",
+    "news_tone_mean_lag1",
+    "news_outage"
+  ],
+  "train_rows": 2013,
+  "test_rows": 614,
+  "data_first_day": "2019-06-29",
+  "data_last_day": "2026-09-13",
+  "test_metrics": {
+    "ridge": {
+      "MAE": 0.7524762726525038,
+      "RMSE": 0.9164828833817303,
+      "R2": -0.4453302299229793
+    },
+    "svr": {
+      "MAE": 0.7352835793978789,
+      "RMSE": 0.9050500889836594,
+      "R2": -0.409495197636093
+    },
+    "baseline": {
+      "MAE": 0.724249842609527,
+      "RMSE": 0.8368359222246923,
+      "R2": -0.2050331623171293
+    }
+  }
+}

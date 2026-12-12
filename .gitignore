@@ -21,3 +21,6 @@ Phase 1/data/raw/Daily_Chokepoints_Data.csv
 *.out
 *.toc
 *.synctex.gz
+
+# Local Claude settings
+.claude/
